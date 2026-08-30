@@ -1,0 +1,423 @@
+/* ================================================================
+   lapa.css — sākumlapas (lapa.html) specifiskais stils
+   Divkolonnu hero izkārtojums: teksts+CTA pa kreisi, 3D grafika pa labi
+   ================================================================ */
+
+main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 60px 24px 80px;
+    gap: 60px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* ── Hero sadaļa — divas kolonnas ── */
+.hero {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 48px;
+    max-width: 1140px;
+    width: 100%;
+}
+
+.hero-content {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    position: relative;
+    z-index: 1;
+}
+
+.hero h1 {
+    font-size: 40px;
+    font-weight: 800;
+    color: var(--text-bright);
+    line-height: 1.25;
+    margin: 0;
+}
+
+.hero-card {
+    background: var(--bg-gray);
+    border: 1px solid var(--bg-light);
+    border-radius: 18px;
+    padding: 32px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 14px;
+}
+
+.hero-card h2 {
+    font-size: 24px;
+    color: var(--text-bright);
+    margin: 0;
+}
+
+.hero-card p {
+    font-size: 16px;
+    color: var(--text);
+    line-height: 1.6;
+    margin: 0;
+}
+
+/* ── CTA poga — sasaucas ar gen.html izcelto pogu ── */
+.btn-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #5865F2 0%, #7B61FF 100%);
+    color: white;
+    text-decoration: none;
+    border: none;
+    border-radius: 14px;
+    padding: 16px 28px;
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 6px 20px rgba(88,101,242,0.35);
+    margin-top: 8px;
+}
+
+.btn-cta:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 26px rgba(88,101,242,0.45);
+}
+
+/* ── 3D grafikas rāmis — vairs nekaŗājas tukšumā ── */
+.hero-visual {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* ── Vizuāls vairoga elements — bez interaktivitātes, tikai skaists ── */
+.visual-showcase {
+    position: relative;
+    width: 100%;
+    max-width: 420px;
+    aspect-ratio: 1 / 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.visual-glow {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 45%, rgba(88,101,242,0.25) 0%, transparent 65%);
+    pointer-events: none;
+}
+
+.visual-shield {
+    position: relative;
+    z-index: 2;
+    animation: shieldFloat 4s ease-in-out infinite;
+    filter: drop-shadow(0 12px 30px rgba(88,101,242,0.35));
+}
+
+@keyframes shieldFloat {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-14px); }
+}
+
+/* Peldošie punkti ap vairogu — smalka rotaļīgums bez satura */
+.visual-particle {
+    position: absolute;
+    border-radius: 50%;
+    background: var(--primary);
+    opacity: 0.5;
+    animation: particleFloat 6s ease-in-out infinite;
+}
+
+.visual-particle.p1 { width: 10px; height: 10px; top: 12%;  left: 18%; animation-delay: 0s; }
+.visual-particle.p2 { width: 14px; height: 14px; top: 68%;  left: 12%; animation-delay: 1.2s; background: var(--green); }
+.visual-particle.p3 { width: 8px;  height: 8px;  top: 22%;  left: 82%; animation-delay: 2.4s; }
+.visual-particle.p4 { width: 12px; height: 12px; top: 75%;  left: 80%; animation-delay: 3.1s; background: var(--green); }
+.visual-particle.p5 { width: 7px;  height: 7px;  top: 48%;  left: 6%;  animation-delay: 0.6s; }
+
+@keyframes particleFloat {
+    0%, 100% { transform: translateY(0) scale(1);   opacity: 0.5; }
+    50%      { transform: translateY(-18px) scale(1.15); opacity: 0.85; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .visual-shield, .visual-particle {
+        animation: none;
+    }
+}
+
+/* ── Kāpēc izvēlēties mūs — īpašību kartītes ── */
+.features {
+    max-width: 1140px;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+.features-title {
+    font-size: 28px;
+    color: var(--text-bright);
+    margin: 0;
+    text-align: center;
+}
+
+.features-subtitle {
+    font-size: 16px;
+    color: var(--text);
+    margin: 0 0 32px;
+    text-align: center;
+}
+
+.features-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    width: 100%;
+}
+
+.feature-card {
+    background: var(--bg-gray);
+    border: 1px solid var(--bg-light);
+    border-radius: 16px;
+    padding: 28px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.feature-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-hover);
+}
+
+.feature-card h3 {
+    font-size: 19px;
+    color: var(--text-bright);
+    margin: 0 0 10px;
+}
+
+.feature-card p {
+    font-size: 15px;
+    color: var(--text);
+    line-height: 1.6;
+    margin: 0;
+}
+
+/* ── Par lapu sadaļa — sašaurināta, lai atbilstu satura apjomam ── */
+.about-section {
+    background: var(--bg-gray);
+    border: 1px solid var(--bg-light);
+    border-radius: 18px;
+    padding: 36px 40px;
+    max-width: 700px;
+    width: 100%;
+    box-sizing: border-box;
+    text-align: center;
+    align-self: center; /* pārraksta veco style.css noteikumu, kas to virzīja pa kreisi */
+    margin-top: 0;
+}
+
+.about-section h2 {
+    font-size: 22px;
+    color: var(--text-bright);
+    margin: 0 0 14px;
+}
+
+.about-section p {
+    font-size: 16px;
+    color: var(--text);
+    line-height: 1.7;
+    margin: 0 0 12px;
+}
+
+.about-section p:last-child {
+    margin-bottom: 0;
+}
+
+/* ── Nav kontroles (koplietots ar gen.html) ── */
+.nav-controls {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+/* ── Responsīvs ── */
+@media (max-width: 900px) {
+    .hero {
+        grid-template-columns: 1fr;
+        gap: 32px;
+    }
+
+    .features-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .hero-visual {
+        order: -1;
+    }
+
+    .spline-frame {
+        max-width: 320px;
+    }
+
+    .hero h1 {
+        font-size: 30px;
+    }
+
+    .btn-cta {
+        align-self: stretch;
+        text-align: center;
+    }
+}
+
+@media (max-width: 600px) {
+    main {
+        padding: 40px 16px 60px;
+        gap: 40px;
+    }
+
+    .hero-card,
+    .about-section {
+        padding: 24px;
+    }
+
+    .nav-links {
+        display: none;
+    }
+}
+
+/* ── Fiksē redzamību — style.css satur vecu animācijas noteikumu,
+      kas padara h1/.about-section neredzamu, ja nav animation.js ── */
+.hero h1,
+.about-section {
+    opacity: 1 !important;
+    transform: none !important;
+}
+
+/* ── Dekoratīvs fons — punktu režģis + krāsaini izplūduši akcenti ──
+      z-index:0 (nevis negatīvs!), lai nekad nepaslēptos zem body fona.
+      Nav satura konteineri skaidri dabū z-index:1, lai droši būtu virsū. ── */
+body {
+    position: relative;
+    isolation: isolate; /* garantē paredzamu z-index uzvedību šai lapai */
+}
+
+body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background-image: radial-gradient(var(--bg-lighter) 1px, transparent 1px);
+    background-size: 28px 28px;
+    opacity: 0.35;
+    pointer-events: none;
+}
+
+body::after {
+    content: '';
+    position: fixed;
+    top: -10%;
+    left: -5%;
+    width: 45vw;
+    height: 45vw;
+    max-width: 600px;
+    max-height: 600px;
+    z-index: 0;
+    background: radial-gradient(circle, rgba(88,101,242,0.32) 0%, transparent 70%);
+    pointer-events: none;
+    animation: blobDrift 7s ease-in-out infinite;
+}
+
+nav, main {
+    position: relative;
+    z-index: 1;
+}
+
+@keyframes blobDrift {
+    0%, 100%  { transform: translate(0, 0) scale(1); }
+    25%       { transform: translate(6vw, 4vh) scale(1.25); }
+    50%       { transform: translate(2vw, 8vh) scale(0.9); }
+    75%       { transform: translate(-4vw, 3vh) scale(1.15); }
+}
+
+/* Otrs, mazāks akcents pie hero apakšējā labajā stūrī līdzsvaram */
+.hero {
+    position: relative;
+}
+
+.hero::after {
+    content: '';
+    position: absolute;
+    bottom: -20%;
+    right: -10%;
+    width: 30vw;
+    height: 30vw;
+    max-width: 400px;
+    max-height: 400px;
+    z-index: -1;
+    background: radial-gradient(circle, rgba(59,165,93,0.14) 0%, transparent 70%);
+    pointer-events: none;
+    animation: blobDrift2 18s ease-in-out infinite;
+}
+
+@keyframes blobDrift2 {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    50%      { transform: translate(-3vw, -4vh) scale(1.1); }
+}
+
+/* Peldoši punktiņi augšējā stūrī — tikpat aktīvi kā ap vairogu (.visual-particle) */
+.hero-bg-dots {
+    position: absolute;
+    top: 6%;
+    left: -6%;
+    width: 44%;
+    height: 55%;
+    z-index: -1;
+    pointer-events: none;
+}
+
+.hero-bg-dot {
+    position: absolute;
+    border-radius: 50%;
+}
+
+.hero-bg-dot.d1 { width: 12px; height: 12px; top: 10%; left: 15%; background: var(--primary); opacity: 0.65; animation: bgDotOrbit1 6s ease-in-out infinite; }
+.hero-bg-dot.d2 { width: 16px; height: 16px; top: 45%; left: 5%;  background: var(--green);   opacity: 0.55; animation: bgDotOrbit2 5.2s ease-in-out infinite; }
+.hero-bg-dot.d3 { width: 10px; height: 10px; top: 25%; left: 40%; background: var(--primary); opacity: 0.6;  animation: bgDotOrbit3 5.8s ease-in-out infinite; }
+.hero-bg-dot.d4 { width: 14px; height: 14px; top: 65%; left: 25%; background: var(--primary); opacity: 0.5;  animation: bgDotOrbit1 6.6s ease-in-out infinite; animation-delay: 1.5s; }
+.hero-bg-dot.d5 { width: 11px; height: 11px; top: 5%;  left: 55%; background: var(--green);   opacity: 0.55; animation: bgDotOrbit2 4.8s ease-in-out infinite; animation-delay: 0.8s; }
+.hero-bg-dot.d6 { width: 9px;  height: 9px;  top: 55%; left: 48%; background: var(--primary); opacity: 0.5;  animation: bgDotOrbit3 6.2s ease-in-out infinite; animation-delay: 2.1s; }
+
+@keyframes bgDotOrbit1 {
+    0%   { transform: translate(0, 0)        scale(1);   opacity: 0.5; }
+    30%  { transform: translate(12px, -17px) scale(1.25); opacity: 0.75; }
+    60%  { transform: translate(-9px, -8px)  scale(0.9);  opacity: 0.42; }
+    100% { transform: translate(0, 0)        scale(1);   opacity: 0.5; }
+}
+
+@keyframes bgDotOrbit2 {
+    0%   { transform: translate(0, 0)         scale(1);   opacity: 0.45; }
+    35%  { transform: translate(-14px, 10px)  scale(1.2);  opacity: 0.7; }
+    70%  { transform: translate(7px, -13px)   scale(0.92); opacity: 0.48; }
+    100% { transform: translate(0, 0)         scale(1);   opacity: 0.45; }
+}
+
+@keyframes bgDotOrbit3 {
+    0%   { transform: translate(0, 0)        scale(1);   opacity: 0.5; }
+    40%  { transform: translate(10px, 14px)  scale(1.18); opacity: 0.7; }
+    75%  { transform: translate(-13px, 5px)  scale(0.92); opacity: 0.45; }
+    100% { transform: translate(0, 0)        scale(1);   opacity: 0.5; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body::after, .hero::after, .hero-bg-dot {
+        animation: none;
+    }
+}

@@ -1,0 +1,888 @@
+/* ================================================================
+   parol.css — gen.html stils
+   Discord iedvesmots, pielāgots 50+ auditorijai
+   ================================================================ */
+
+body { overflow-x: hidden; }
+
+/* ── Navigācija ── */
+.nav-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.settings-btn {
+    background: var(--bg-gray);
+    border: 1px solid var(--bg-light);
+    border-radius: 10px;
+    width: 46px;
+    height: 46px;
+    font-size: 20px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.25s ease;
+    color: var(--text-bright);
+}
+
+.settings-btn:hover {
+    background: var(--primary);
+    border-color: var(--primary);
+    transform: rotate(45deg);
+}
+
+/* ── Overlay ── */
+.drawer-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.65);
+    backdrop-filter: blur(4px);
+    z-index: 100;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+}
+.drawer-overlay.open { opacity: 1; pointer-events: all; }
+
+/* ── Iestatījumu panelis ── */
+.drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: 360px;
+    height: 100vh;
+    background: var(--bg-darker);
+    border-left: 1px solid var(--bg-light);
+    z-index: 101;
+    padding: 20px 18px 30px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    transform: translateX(100%);
+    transition: transform 0.35s cubic-bezier(0.4,0,0.2,1);
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--bg-light) transparent;
+}
+.drawer.open {
+    transform: translateX(0);
+    box-shadow: -12px 0 40px rgba(0,0,0,0.6);
+}
+
+.drawer-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--bg-light);
+    margin-bottom: 4px;
+}
+
+.drawer-title {
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--text-bright);
+}
+
+.drawer-close {
+    background: var(--bg-light);
+    border: none;
+    border-radius: 8px;
+    width: 34px;
+    height: 34px;
+    font-size: 15px;
+    cursor: pointer;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+}
+.drawer-close:hover { background: var(--red); color: white; }
+
+.drawer-section {
+    background: var(--bg-gray);
+    border-radius: 14px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.drawer-section-title {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text);
+    opacity: 0.6;
+    margin: 0;
+}
+
+.drawer-hint {
+    font-size: 13px;
+    color: var(--text);
+    opacity: 0.75;
+    line-height: 1.5;
+    margin: 0;
+}
+
+.drawer-input {
+    background: var(--bg-dark);
+    border: 1px solid var(--bg-light);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 15px;
+    color: var(--text-bright);
+    outline: none;
+    transition: border-color 0.2s;
+    width: 100%;
+    box-sizing: border-box;
+}
+.drawer-input:focus { border-color: var(--primary); }
+.drawer-input::placeholder { color: var(--text); opacity: 0.5; }
+
+.btn-phrase-drawer {
+    background: rgba(88,101,242,0.15);
+    color: var(--primary);
+    border: 2px solid var(--primary);
+    border-radius: 10px;
+    padding: 12px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+.btn-phrase-drawer:hover {
+    background: var(--primary);
+    color: white;
+}
+
+/* ── Slīdnis panelī ── */
+.slider-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.slider-min, .slider-max {
+    font-size: 13px;
+    color: var(--text);
+    opacity: 0.6;
+    min-width: 18px;
+    text-align: center;
+}
+.slider-row .slider {
+    flex: 1;
+    height: 8px;
+    background: var(--bg-dark);
+    border-radius: 5px;
+    outline: none;
+    cursor: pointer;
+    -webkit-appearance: none;
+}
+.slider-row .slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 22px;
+    height: 22px;
+    background: var(--primary);
+    border-radius: 50%;
+    cursor: pointer;
+    transition: transform 0.15s ease;
+    box-shadow: 0 2px 8px rgba(88,101,242,0.4);
+}
+.slider-row .slider::-webkit-slider-thumb:hover { transform: scale(1.2); }
+.slider-badge {
+    background: var(--primary);
+    color: white;
+    font-weight: 800;
+    font-size: 14px;
+    border-radius: 8px;
+    padding: 4px 10px;
+    min-width: 38px;
+    text-align: center;
+}
+
+/* ── Toggle slēdži ── */
+.toggle-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 2px 0;
+}
+.toggle-label {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-bright);
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+}
+.toggle-sub {
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--text);
+    opacity: 0.7;
+}
+.toggle-switch { position: relative; cursor: pointer; }
+.toggle-switch input { opacity: 0; width: 0; height: 0; position: absolute; }
+.toggle-track {
+    display: block;
+    width: 50px;
+    height: 26px;
+    background: var(--bg-light);
+    border-radius: 999px;
+    position: relative;
+    transition: background 0.2s ease;
+}
+.toggle-track::after {
+    content: '';
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    background: white;
+    border-radius: 50%;
+    top: 3px;
+    left: 3px;
+    transition: transform 0.2s ease;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+}
+.toggle-switch input:checked + .toggle-track { background: var(--primary); }
+.toggle-switch input:checked + .toggle-track::after { transform: translateX(24px); }
+
+/* ── Galvenais saturs ── */
+main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 52px 20px 40px;
+    gap: 18px;
+    width: 100%;
+}
+
+h1 {
+    font-size: 38px;
+    font-weight: 800;
+    margin: 0;
+    background: linear-gradient(135deg, #fff 0%, #a8b4ff 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-align: center;
+}
+
+.subtitle {
+    font-size: 17px;
+    color: var(--text);
+    margin: 0;
+    line-height: 1.5;
+    text-align: center;
+}
+
+/* ── Paroles lauks ── */
+.password-box {
+    background: var(--bg-gray);
+    border: 2px solid var(--bg-light);
+    border-radius: 16px;
+    padding: 18px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 76px;
+    box-sizing: border-box;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.password-box:focus-within {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 4px rgba(88,101,242,0.18);
+}
+
+.password-input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    font-family: 'Courier New', monospace;
+    font-size: 19px;
+    color: var(--text-bright);
+    outline: none;
+    min-width: 0;
+}
+.password-input::placeholder {
+    color: var(--text);
+    opacity: 0.5;
+    font-family: 'Segoe UI', sans-serif;
+    font-size: 16px;
+}
+#password {
+    flex: 1;
+    font-family: 'Courier New', monospace;
+    font-size: 19px;
+    color: var(--text-bright);
+    word-break: break-all;
+    cursor: pointer;
+    text-align: left;
+    min-width: 0;
+}
+
+.copy-icon {
+    background: var(--bg-light);
+    border: none;
+    border-radius: 10px;
+    width: 46px;
+    height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: var(--text-bright);
+    transition: all 0.2s ease;
+    flex-shrink: 0;
+}
+.copy-icon:hover { background: var(--primary); color: white; transform: scale(1.08); }
+
+/* ── Statistikas panelis ── */
+.stats-panel {
+    background: var(--bg-gray);
+    border: 1px solid var(--bg-light);
+    border-radius: 18px;
+    padding: 20px;
+    width: 100%;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    animation: fadeUp 0.3s ease;
+}
+
+@keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Galvenais stipruma rādītājs */
+.stats-hero {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.stats-hero-icon {
+    flex-shrink: 0;
+    color: var(--text-bright);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: color 0.3s ease;
+}
+
+.stats-hero-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.stats-hero-label {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text);
+    opacity: 0.6;
+}
+
+.stats-hero-value {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--text-bright);
+}
+
+.stats-hero-time {
+    font-size: 14px;
+    color: var(--text);
+    font-weight: 500;
+}
+
+/* Stipruma josla */
+.bar-bg {
+    height: 10px;
+    background: var(--bg-dark);
+    border-radius: 999px;
+    overflow: hidden;
+}
+.bar-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    transition: all 0.5s cubic-bezier(0.4,0,0.2,1);
+}
+
+/* Skaidrojums */
+.stats-explain {
+    font-size: 14px;
+    color: var(--text);
+    margin: 0;
+    line-height: 1.55;
+    padding: 10px 14px;
+    background: var(--bg-dark);
+    border-radius: 10px;
+    border-left: 3px solid var(--primary);
+}
+
+/* Statistikas režģis */
+.stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.stats-item {
+    background: var(--bg-dark);
+    border-radius: 12px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    transition: transform 0.2s ease;
+}
+.stats-item:hover { transform: translateY(-2px); }
+
+.stats-item-icon {
+    font-size: 20px;
+}
+.stats-item-label {
+    font-size: 12px;
+    color: var(--text);
+    opacity: 0.7;
+}
+.stats-item-val {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--text-bright);
+}
+
+/* Rakstzīmju sadalījums */
+.char-breakdown {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.char-pill {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--bg-dark);
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 13px;
+    font-weight: 600;
+}
+.char-pill-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+}
+.char-pill-count {
+    color: var(--text);
+    font-weight: 400;
+    opacity: 0.8;
+}
+
+/* ── Darbības pogas ── */
+.actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+}
+
+.actions-row {
+    display: flex;
+    gap: 10px;
+    width: 100%;
+}
+
+.btn-main {
+    width: 100%;
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 14px;
+    padding: 20px;
+    font-size: 18px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 4px 16px rgba(88,101,242,0.35);
+}
+.btn-main:hover {
+    background: var(--primary-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 22px rgba(88,101,242,0.45);
+}
+.btn-main:active { transform: translateY(0); }
+
+.btn-secondary {
+    flex: 1;
+    background: var(--bg-light);
+    color: var(--text-bright);
+    border: none;
+    border-radius: 14px;
+    padding: 16px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+.btn-secondary:hover {
+    background: var(--bg-lighter);
+    transform: translateY(-1px);
+}
+
+.btn-check {
+    flex: 1;
+    background: transparent;
+    color: var(--primary);
+    border: 2px solid var(--primary);
+    border-radius: 14px;
+    padding: 16px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+.btn-check:hover {
+    background: var(--primary);
+    color: white;
+    transform: translateY(-1px);
+}
+
+/* ── Paziņojums ── */
+.popup {
+    position: fixed;
+    bottom: 28px;
+    right: 28px;
+    background: var(--green);
+    color: white;
+    padding: 14px 22px;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 16px;
+    opacity: 0;
+    transform: translateY(16px);
+    transition: all 0.3s ease;
+    pointer-events: none;
+    z-index: 200;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+}
+.popup.show { opacity: 1; transform: translateY(0); }
+
+/* ── Fokusa pieejamība ── */
+.btn-main:focus-visible,
+.btn-secondary:focus-visible,
+.btn-check:focus-visible,
+.copy-icon:focus-visible,
+.settings-btn:focus-visible,
+.drawer-close:focus-visible,
+.btn-phrase-drawer:focus-visible {
+    outline: 3px solid var(--primary);
+    outline-offset: 3px;
+}
+.password-input:focus-visible { outline: none; }
+
+/* ── Responsīvs ── */
+@media (max-width: 600px) {
+    main { padding: 32px 14px 30px; }
+    h1 { font-size: 28px; }
+    .drawer { width: 100%; }
+    .stats-grid { grid-template-columns: 1fr 1fr; }
+    .btn-main { font-size: 17px; padding: 18px; }
+    .popup { left: 14px; right: 14px; bottom: 18px; }
+}
+
+/* ── Ievades pamācība ── */
+.input-hint {
+    font-size: 14px;
+    color: var(--text);
+    opacity: 0.65;
+    margin: -6px 0 4px;
+    text-align: center;
+    line-height: 1.4;
+}
+
+/* ── Frāzes poga — GALVENAIS, IZCELTAIS piedāvājums ── */
+.btn-phrase {
+    width: 100%;
+    background: linear-gradient(135deg, #5865F2 0%, #7B61FF 100%);
+    color: white;
+    border: none;
+    border-radius: 16px;
+    padding: 22px 24px;
+    font-size: 19px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 6px 24px rgba(88,101,242,0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    position: relative;
+}
+
+.btn-phrase:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(88,101,242,0.5);
+}
+
+.btn-phrase:active { transform: translateY(0); }
+
+.btn-badge {
+    background: rgba(255,255,255,0.25);
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 3px 9px;
+    border-radius: 999px;
+    margin-left: 4px;
+}
+
+/* ── Otršķirīgas pogas (random / uzlabot) — mazāk uzkrītošas ── */
+.actions-row {
+    display: flex;
+    gap: 10px;
+    width: 100%;
+}
+
+.btn-secondary {
+    flex: 1;
+    background: var(--bg-gray);
+    color: var(--text);
+    border: 1px solid var(--bg-light);
+    border-radius: 12px;
+    padding: 14px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-secondary:hover {
+    background: var(--bg-light);
+    color: var(--text-bright);
+}
+
+.btn-check {
+    width: 100%;
+    background: transparent;
+    color: var(--primary);
+    border: 2px solid var(--primary);
+    border-radius: 12px;
+    padding: 14px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-check:hover {
+    background: var(--primary);
+    color: white;
+}
+
+/* ── Iestatījumu poga — redzama, bet neuzkrītoša ── */
+.settings-link {
+    background: var(--bg-gray);
+    border: 1px solid var(--bg-light);
+    border-radius: 12px;
+    color: var(--text);
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 13px 18px;
+    text-align: center;
+    transition: all 0.2s ease;
+    width: 100%;
+}
+
+.settings-link:hover {
+    background: var(--bg-light);
+    border-color: var(--primary);
+    color: var(--text-bright);
+    transform: translateY(-1px);
+}
+
+/* ── Nejaušības skala (entropija konkrēti) ── */
+.stats-item--wide {
+    grid-column: span 1;
+}
+
+.randomness-scale {
+    display: flex;
+    gap: 4px;
+    margin-top: 6px;
+}
+
+.randomness-dot {
+    flex: 1;
+    height: 8px;
+    border-radius: 4px;
+    background: var(--bg-dark);
+    transition: background 0.3s ease;
+}
+
+.randomness-dot.filled {
+    background: var(--primary);
+}
+
+.randomness-dot.filled.weak   { background: #ED4245; }
+.randomness-dot.filled.medium { background: #FAA81A; }
+.randomness-dot.filled.strong { background: #3BA55D; }
+
+/* ── Nejaušības skalas gala punkti ── */
+.randomness-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 6px;
+}
+
+.randomness-row .randomness-scale {
+    flex: 1;
+    margin-top: 0;
+}
+
+.randomness-endpoint {
+    font-size: 11px;
+    color: var(--text);
+    opacity: 0.65;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+/* ── Eksperta panelis — tehnisks izskats, atšķirīgs no galvenā ── */
+.expert-panel {
+    background: var(--bg-darker);
+    border: 1px solid var(--bg-light);
+    border-radius: 16px;
+    padding: 20px;
+    width: 100%;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font-family: 'Courier New', monospace;
+}
+
+.expert-title {
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--primary);
+    margin: 0 0 4px;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+.expert-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+    padding: 4px 0;
+    border-bottom: 1px dashed var(--bg-light);
+}
+
+.expert-label {
+    color: var(--text);
+    font-family: 'Segoe UI', sans-serif;
+}
+
+.expert-val {
+    color: var(--text-bright);
+    font-weight: 700;
+}
+
+.expert-subtitle {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text);
+    opacity: 0.6;
+    margin: 10px 0 2px;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+.expert-speed-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.expert-speed-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    padding: 3px 0;
+}
+
+.expert-speed-label {
+    color: var(--text);
+    font-family: 'Segoe UI', sans-serif;
+    font-size: 12px;
+}
+
+.expert-speed-val {
+    color: var(--text-bright);
+    font-weight: 700;
+}
+
+.expert-hash-box {
+    background: var(--bg-dark);
+    border-radius: 8px;
+    padding: 10px 12px;
+    overflow-x: auto;
+}
+
+.expert-hash {
+    color: #7FDBCA;
+    font-size: 13px;
+    white-space: nowrap;
+    letter-spacing: 0.02em;
+}
+
+.expert-hash-note {
+    font-size: 12px;
+    color: var(--text);
+    opacity: 0.7;
+    font-family: 'Segoe UI', sans-serif;
+    margin: 4px 0 0;
+    line-height: 1.4;
+}
+
+.expert-hash-split {
+    background: var(--bg-dark);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 13px;
+}
+
+.expert-hash-sent {
+    color: #ED4245;
+    font-weight: 700;
+    background: rgba(237,66,69,0.15);
+    padding: 2px 4px;
+    border-radius: 4px;
+}
+
+.expert-hash-kept {
+    color: var(--text);
+    opacity: 0.4;
+}

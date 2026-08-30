@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="lv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Paroļu Ģenerators</title>
+
+    <script src="theme.js"></script>
+
+    <link rel="stylesheet" href="main.css">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="parol.css">
+</head>
+<body>
+
+    <nav>
+        <div class="logo">DrošaParole</div>
+        <div class="nav-controls">
+            <label class="theme-switch" title="Gaišs/tumšs noformējums">
+                <input type="checkbox" class="theme-toggle-input">
+                <span class="theme-switch-track"></span>
+                <span class="theme-switch-label" data-i18n="optLightTheme">Gaišs</span>
+            </label>
+            <div class="lang-switch">
+                <button class="lang-btn active" data-lang="lv">LV</button>
+                <button class="lang-btn" data-lang="en">EN</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ── Iestatījumu panelis ── -->
+    <div class="drawer-overlay" id="drawerOverlay"></div>
+    <aside class="drawer" id="drawer">
+        <div class="drawer-header">
+            <span class="drawer-title" data-i18n="drawerTitle">Iestatījumi</span>
+            <button class="drawer-close" id="drawerClose">✕</button>
+        </div>
+
+        <div class="drawer-section">
+            <p class="drawer-section-title" data-i18n="drawerLength">Paroles garums</p>
+            <div class="slider-row">
+                <span class="slider-min">8</span>
+                <input type="range" min="8" max="32" value="16" id="length" class="slider">
+                <span class="slider-max">32</span>
+                <span class="slider-badge" id="lengthDisplay">16</span>
+            </div>
+        </div>
+
+        <div class="drawer-section">
+            <p class="drawer-section-title" data-i18n="drawerChars">Rakstzīmes</p>
+            <div class="toggle-row">
+                <span class="toggle-label">A–Z <span class="toggle-sub" data-i18n="optUpper">Lielie burti</span></span>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="useUpper" checked>
+                    <span class="toggle-track"></span>
+                </label>
+            </div>
+            <div class="toggle-row">
+                <span class="toggle-label">a–z <span class="toggle-sub" data-i18n="optLower">Mazie burti</span></span>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="useLower" checked>
+                    <span class="toggle-track"></span>
+                </label>
+            </div>
+            <div class="toggle-row">
+                <span class="toggle-label">0–9 <span class="toggle-sub" data-i18n="optNumbers">Cipari</span></span>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="useNumbers" checked>
+                    <span class="toggle-track"></span>
+                </label>
+            </div>
+            <div class="toggle-row">
+                <span class="toggle-label">!@# <span class="toggle-sub" data-i18n="optSymbols">Simboli</span></span>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="useSymbols" checked>
+                    <span class="toggle-track"></span>
+                </label>
+            </div>
+        </div>
+
+        <div class="drawer-section">
+            <p class="drawer-section-title" data-i18n="drawerCustomWords">Pielāgoti vārdi frāzei</p>
+            <p class="drawer-hint" data-i18n="customWordsHint">Ieraksti vienu vai vairākus vārdus, kurus vēlies iekļaut savā frāzē (atdali ar komatu).</p>
+            <input type="text" id="customWords" class="drawer-input" data-i18n-placeholder="customWordsPlaceholder">
+        </div>
+
+        <div class="drawer-section">
+            <p class="drawer-section-title" data-i18n="drawerExpert">Eksperta režīms</p>
+            <p class="drawer-hint" data-i18n="expertHint">Rāda pilnas tehniskās detaļas, tai skaitā entropiju, jaucējkodu, kombināciju skaitu un uzlaušanas laiku pie dažādiem uzbrukumu ātrumiem.</p>
+            <div class="toggle-row">
+                <span class="toggle-label"><span data-i18n="optExpertMode">Ieslēgt eksperta režīmu</span></span>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="expertMode">
+                    <span class="toggle-track"></span>
+                </label>
+            </div>
+        </div>
+
+        <div class="drawer-section">
+            <p class="drawer-section-title" data-i18n="drawerOther">Citi iestatījumi</p>
+            <div class="toggle-row">
+                <span class="toggle-label"><span data-i18n="optAutoCheck">Automātiska noplūžu pārbaude</span></span>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="autoCheck" checked>
+                    <span class="toggle-track"></span>
+                </label>
+            </div>
+            <div class="toggle-row">
+                <span class="toggle-label"><span data-i18n="optShowStats">Rādīt statistiku</span></span>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="showStats" checked>
+                    <span class="toggle-track"></span>
+                </label>
+            </div>
+            <div class="toggle-row">
+                <span class="toggle-label"><span data-i18n="optForceSimple">Parasta parole (bez frāzēm)</span></span>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="forceSimple">
+                    <span class="toggle-track"></span>
+                </label>
+            </div>
+        </div>
+    </aside>
+
+    <!-- ── Galvenais saturs ── -->
+    <main>
+        <h1 data-i18n="genTitle">Paroļu Ģenerētājs</h1>
+        <p class="subtitle" data-i18n="genSubtitle">Izveido drošu paroli vai pārbaudi savu esošo</p>
+
+        <div class="password-box">
+            <input type="text" id="userInput"
+                class="password-input"
+                data-i18n-placeholder="inputPlaceholder">
+            <span id="password" style="display:none;"></span>
+            <button class="copy-icon" id="clearbtn" title="Notīrīt un rakstīt no jauna" aria-label="Notīrīt paroli" style="display:none;">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 6h18"></path>
+                    <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                    <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                </svg>
+            </button>
+            <button class="copy-icon" id="copybtn" title="Kopēt" aria-label="Kopēt paroli">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="9" y="9" width="11" height="11" rx="2"></rect>
+                    <path d="M5 15V5a2 2 0 0 1 2-2h10"></path>
+                </svg>
+            </button>
+        </div>
+        <p class="input-hint" data-i18n="inputHint">Ievadi vārdu vai savu esošo paroli, vai atstāj tukšu pilnīgai nejaušībai.</p>
+
+        <!-- Statistikas panelis -->
+        <div class="stats-panel" id="statsPanel" style="display:none;">
+            <div class="stats-hero">
+                <div class="stats-hero-icon" id="statsIcon">
+                    <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="11" width="18" height="11" rx="2"></rect>
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                    </svg>
+                </div>
+                <div class="stats-hero-info">
+                    <div class="stats-hero-label" data-i18n="statsStrength">Paroles stiprums</div>
+                    <div class="stats-hero-value" id="statsStrengthVal">-</div>
+                    <div class="stats-hero-time" id="statsTimeVal">-</div>
+                </div>
+            </div>
+
+            <div class="bar-bg">
+                <div class="bar-fill" id="bar"></div>
+            </div>
+
+            <p class="stats-explain" id="statsExplain"></p>
+
+            <div class="stats-grid">
+                <div class="stats-item">
+                    <span class="stats-item-label" data-i18n="statsLength">Garums</span>
+                    <span class="stats-item-val" id="statsLen">-</span>
+                </div>
+                <div class="stats-item">
+                    <span class="stats-item-label" data-i18n="statsMemory">Viegli atcerēties?</span>
+                    <span class="stats-item-val" id="statsMemory">-</span>
+                </div>
+                <div class="stats-item stats-item--wide">
+                    <span class="stats-item-label" data-i18n="statsRandomness">Cik grūti paroli uzminēt</span>
+                    <div class="randomness-row">
+                        <span class="randomness-endpoint" data-i18n="randomEasy">Viegli</span>
+                        <div class="randomness-scale" id="randomScale">
+                            <div class="randomness-dot"></div>
+                            <div class="randomness-dot"></div>
+                            <div class="randomness-dot"></div>
+                            <div class="randomness-dot"></div>
+                            <div class="randomness-dot"></div>
+                        </div>
+                        <span class="randomness-endpoint" data-i18n="randomHard">Ļoti grūti</span>
+                    </div>
+                </div>
+                <div class="stats-item" id="hibpItem">
+                    <span class="stats-item-label" data-i18n="hibpLabel">Noplūdes</span>
+                    <span class="stats-item-val" id="hibpText">–</span>
+                </div>
+            </div>
+
+            <div class="char-breakdown" id="charBreakdown"></div>
+        </div>
+
+        <!-- Eksperta panelis, parādās ja ieslēgts iestatījumos -->
+        <div class="expert-panel" id="expertPanel" style="display:none;">
+            <p class="expert-title" data-i18n="expertPanelTitle">Tehniskās detaļas</p>
+
+            <div class="expert-row">
+                <span class="expert-label" data-i18n="expEntropyLabel">Precīza entropija</span>
+                <span class="expert-val" id="expEntropy">-</span>
+            </div>
+            <div class="expert-row">
+                <span class="expert-label" data-i18n="expPoolLabel">Rakstzīmju kopas lielums</span>
+                <span class="expert-val" id="expPoolSize">-</span>
+            </div>
+            <div class="expert-row">
+                <span class="expert-label" data-i18n="expCombLabel">Iespējamās kombinācijas</span>
+                <span class="expert-val" id="expCombinations">-</span>
+            </div>
+
+            <p class="expert-subtitle" data-i18n="expSpeedTitle">Uzlaušanas laiks pie dažādiem ātrumiem</p>
+            <div id="expSpeedList" class="expert-speed-list"></div>
+
+            <p class="expert-subtitle" data-i18n="expHashTitle">SHA-1 jaucējkods (aprēķināts lokāli)</p>
+            <div class="expert-hash-box">
+                <code id="expHash" class="expert-hash">-</code>
+            </div>
+            <p class="expert-hash-note" data-i18n="expHashNote">
+                HaveIBeenPwned pārbaudei tiek nosūtīti tikai pirmie 5 simboli (k-anonimitāte):
+            </p>
+            <div class="expert-hash-split">
+                <span class="expert-hash-sent" id="expHashPrefix">-</span><span class="expert-hash-kept" id="expHashSuffix">-</span>
+            </div>
+        </div>
+
+        <!-- ── Darbības ── -->
+        <div class="actions">
+
+            <button class="btn-phrase" id="phrasebtn">
+                <span data-i18n="btnPhrase">Ģenerēt viegli atceramu frāzi</span>
+                <span class="btn-badge" data-i18n="btnPhraseBadge">ieteicams</span>
+            </button>
+
+            <button class="btn-secondary" id="improvebtn" data-i18n="btnImprove">
+                Uzlabot ievadīto
+            </button>
+
+            <button class="btn-check" id="checkbtn" data-i18n="btnCheck">
+                Pārbaudīt ievadīto paroli
+            </button>
+
+            <button class="settings-link" id="settingsBtn" data-i18n="btnSettings">
+                Papildu iestatījumi (garums, simboli...)
+            </button>
+        </div>
+    </main>
+
+    <div class="popup" id="notification" data-i18n="notificationCopied">Nokopēts!</div>
+
+    <script src="valod.js"></script>
+    <script src="jav.js"></script>
+    <script src="passphrase.js"></script>
+</body>
+</html>
