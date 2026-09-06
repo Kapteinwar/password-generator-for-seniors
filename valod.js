@@ -47,6 +47,7 @@ const translations = {
         customWordsHint: 'Ieraksti vienu vai vairākus vārdus, kurus vēlies iekļaut savā frāzē (atdali ar komatu).',
         customWordsPlaceholder: 'Piem. suns, saule, māja',
         optForceSimple: 'Parasta parole (bez frāzēm)',
+        optNoAmbiguous: 'Izslēgt līdzīgas rakstzīmes (1, l, I, 0, O)',
 
         drawerAppearance: 'Izskats',
         optLightTheme: 'Gaišs noformējums',
@@ -164,6 +165,7 @@ const translations = {
         customWordsHint: 'Enter one or more words you want included in your phrase (separate with commas).',
         customWordsPlaceholder: 'E.g. dog, sun, house',
         optForceSimple: 'Regular password (no phrases)',
+        optNoAmbiguous: 'Exclude similar characters (1, l, I, 0, O)',
 
         drawerAppearance: 'Appearance',
         optLightTheme: 'Light theme',

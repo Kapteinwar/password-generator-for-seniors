@@ -23,12 +23,48 @@ function secureRandom(max) {
     return arr[0] % max;
 }
 
+// Fisher-Yates (Knuth) sajaukšanas algoritms — matemātiski vienmērīgs,
+// atšķirībā no .sort(() => Math.random() - 0.5), kas rada nosliece (bias)
+function fisherYatesShuffle(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+        const j = secureRandom(i + 1);
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+}
+
+// ── Droši aprēķini garām parolēm ────────────────────────────────
+// Math.pow(R, length) garām parolēm (piem., pārbaudot ielīmētu esošu
+// paroli bez garuma ierobežojuma) var pārsniegt Number.MAX_VALUE un
+// kļūt par Infinity. Tā vietā entropiju un kombinācijas rēķina caur
+// logaritmiem, kas paliek precīzi un galīgi (finite) jebkuram garumam.
+
+function calcEntropySafe(R, length) {
+    if (R <= 0 || length <= 0) return 0;
+    return length * Math.log2(R); // = log2(R^length), bet bez pārpildes
+}
+
+function calcLog10CombinationsSafe(R, length) {
+    if (R <= 0 || length <= 0) return 0;
+    return length * Math.log10(R); // = log10(R^length), bez pārpildes
+}
+
+// Formatē kombināciju skaitu (piem. "3.421e+42") tieši no log10 vērtības,
+// nekad neaprēķinot pašu R^length skaitli
+function formatCombinationsFromLog10(log10Value) {
+    if (log10Value <= 0) return '1';
+    const exponent = Math.floor(log10Value);
+    const mantissa = Math.pow(10, log10Value - exponent); // droši, jo daļskaitlis ir mazs
+    return `${mantissa.toFixed(3)}e+${exponent}`;
+}
+
 function getOpts() {
     return {
         useUpper:    document.getElementById('useUpper')?.checked    ?? true,
         useLower:    document.getElementById('useLower')?.checked    ?? true,
         useNumbers:  document.getElementById('useNumbers')?.checked  ?? true,
         useSymbols:  document.getElementById('useSymbols')?.checked  ?? true,
+        noAmbiguous: document.getElementById('noAmbiguous')?.checked  ?? false,
         autoCheck:   document.getElementById('autoCheck')?.checked   ?? true,
         showStats:   document.getElementById('showStats')?.checked   ?? true,
         forceSimple: document.getElementById('forceSimple')?.checked ?? false,
@@ -44,24 +80,36 @@ const CHARS = {
     symbols: '!@#$%^&*_+-='
 };
 
+// Rakstzīmes, ko viegli sajaukt, manuāli pārrakstot paroli (piem., no papīra)
+const AMBIGUOUS_CHARS = '1lI0O';
+
+function removeAmbiguous(str) {
+    return str.split('').filter(c => !AMBIGUOUS_CHARS.includes(c)).join('');
+}
+
 function generatePassword() {
     const opts   = getOpts();
     const length = +lengthEl.value;
+
+    // Ja ieslēgts, izfiltrē 1/l/I/0/O no katras rakstzīmju kopas PIRMS
+    // izvēles, lai arī garantētās rakstzīmes nekad nebūtu neskaidras
+    const filt = s => opts.noAmbiguous ? removeAmbiguous(s) : s;
+
     let pool = '';
     let guaranteed = '';
 
-    if (opts.useUpper)   { pool += CHARS.upper;   guaranteed += CHARS.upper[secureRandom(CHARS.upper.length)]; }
-    if (opts.useLower)   { pool += CHARS.lower;   guaranteed += CHARS.lower[secureRandom(CHARS.lower.length)]; }
-    if (opts.useNumbers) { pool += CHARS.numbers; guaranteed += CHARS.numbers[secureRandom(CHARS.numbers.length)]; }
-    if (opts.useSymbols) { pool += CHARS.symbols; guaranteed += CHARS.symbols[secureRandom(CHARS.symbols.length)]; }
+    if (opts.useUpper)   { const c = filt(CHARS.upper);   pool += c; guaranteed += c[secureRandom(c.length)]; }
+    if (opts.useLower)   { const c = filt(CHARS.lower);   pool += c; guaranteed += c[secureRandom(c.length)]; }
+    if (opts.useNumbers) { const c = filt(CHARS.numbers); pool += c; guaranteed += c[secureRandom(c.length)]; }
+    if (opts.useSymbols) { const c = filt(CHARS.symbols); pool += c; guaranteed += c[secureRandom(c.length)]; }
 
-    if (!pool) pool = CHARS.lower;
+    if (!pool) pool = filt(CHARS.lower);
 
     let pwd = guaranteed;
     while (pwd.length < length) pwd += pool[secureRandom(pool.length)];
 
-    // Sajauc rakstzīmes
-    return pwd.split('').sort(() => secureRandom(3) - 1).join('').substring(0, length);
+    // Sajauc rakstzīmes (Fisher-Yates)
+    return fisherYatesShuffle(pwd.split('')).join('').substring(0, length);
 }
 
 // ── Teksta uzlabošana ───────────────────────────────────────────
@@ -79,7 +127,11 @@ function improveUserPassword(text) {
     imp = imp.split('').map(c => lvMap[c] || c).join('');
 
     if (opts.useSymbols) {
-        const leet = { 'a':'@','e':'3','i':'1','o':'0','s':'$' };
+        // 'i'->'1' un 'o'->'0' izlaisti, ja ieslēgts "Izslēgt līdzīgas rakstzīmes",
+        // jo tieši šie divi aizvietojumi rada neskaidrību (1/l/I un 0/O sajaukšanu)
+        const leet = opts.noAmbiguous
+            ? { 'a':'@', 'e':'3', 's':'$' }
+            : { 'a':'@', 'e':'3', 'i':'1', 'o':'0', 's':'$' };
         imp = imp.split('').map((c,i) => {
             const l = c.toLowerCase();
             return (leet[l] && i % 3 === 0) ? leet[l] : c;
@@ -87,12 +139,18 @@ function improveUserPassword(text) {
     }
 
     if (opts.useUpper && imp.length > 0) imp = imp[0].toUpperCase() + imp.slice(1);
-    if (opts.useNumbers && !/[0-9]/.test(imp)) imp += secureRandom(90) + 10;
+
+    if (opts.useNumbers && !/[0-9]/.test(imp)) {
+        const numPool = opts.noAmbiguous ? removeAmbiguous(CHARS.numbers) : CHARS.numbers;
+        imp += numPool[secureRandom(numPool.length)] + numPool[secureRandom(numPool.length)];
+    }
+
     if (opts.useSymbols) imp += '!@#$%^&*'[secureRandom(8)];
 
-    const pool = (opts.useLower ? CHARS.lower : '') +
-                 (opts.useUpper ? CHARS.upper : '') +
-                 (opts.useNumbers ? CHARS.numbers : '') +
+    const filt = s => opts.noAmbiguous ? removeAmbiguous(s) : s;
+    const pool = (opts.useLower ? filt(CHARS.lower) : '') +
+                 (opts.useUpper ? filt(CHARS.upper) : '') +
+                 (opts.useNumbers ? filt(CHARS.numbers) : '') +
                  (opts.useSymbols ? CHARS.symbols : '') || CHARS.lower;
 
     const len = +lengthEl.value;
@@ -163,7 +221,7 @@ function updateStats(pwd) {
     if (/[0-9]/.test(pwd)) R += 10;
     if (/[^A-Za-z0-9]/.test(pwd)) R += 32;
     const secs    = Math.pow(R, pwd.length) / 10_000_000_000;
-    const entropy = Math.round(Math.log2(Math.pow(R || 26, pwd.length)));
+    const entropy = Math.round(calcEntropySafe(R || 26, pwd.length));
     const timeStr = formatTime(secs, t);
 
     // Rakstzīmju skaits pēc veida
@@ -267,13 +325,15 @@ async function updateExpertPanel(pwd, isEnabled) {
     if (/[0-9]/.test(pwd)) R += 10;
     if (/[^A-Za-z0-9]/.test(pwd)) R += 32;
 
-    const entropy = Math.log2(Math.pow(R, pwd.length));
-    const combinations = Math.pow(R, pwd.length);
+    // Droši aprēķini caur logaritmiem — nekad nerada Infinity pat ļoti garām
+    // ievadītām parolēm (piem., pārbaudot ielīmētu esošu paroli bez garuma limita)
+    const entropy = calcEntropySafe(R, pwd.length);
+    const log10Combinations = calcLog10CombinationsSafe(R, pwd.length);
 
     // Precīza entropija un kombinācijas
     document.getElementById('expEntropy').textContent = entropy.toFixed(2) + ' bitu';
     document.getElementById('expPoolSize').textContent = R + ' ' + (t.expCharsUnit || 'iespējamās rakstzīmes');
-    document.getElementById('expCombinations').textContent = combinations.toExponential(3);
+    document.getElementById('expCombinations').textContent = formatCombinationsFromLog10(log10Combinations);
 
     // Uzlaušanas laiks pie dažādiem ātrumiem
     const speeds = [
@@ -285,7 +345,10 @@ async function updateExpertPanel(pwd, isEnabled) {
     const speedList = document.getElementById('expSpeedList');
     speedList.innerHTML = '';
     speeds.forEach(s => {
-        const seconds = combinations / s.rate;
+        // seconds = kombinācijas / ātrums, rēķināts droši caur log10,
+        // lai izvairītos no Infinity pat ļoti garām ievadītām parolēm
+        const log10Seconds = log10Combinations - Math.log10(s.rate);
+        const seconds = log10Seconds < 250 ? Math.pow(10, log10Seconds) : Infinity;
         const row = document.createElement('div');
         row.className = 'expert-speed-row';
         row.innerHTML = `<span class="expert-speed-label">${s.label}</span><span class="expert-speed-val">${formatTime(seconds, t)}</span>`;
@@ -305,7 +368,18 @@ async function updateExpertPanel(pwd, isEnabled) {
 }
 
 // ── HIBP pārbaude ───────────────────────────────────────────────
-async function checkHIBP(pwd) {
+// Debounce — aizkavē funkcijas izsaukumu, kamēr ievade turpinās.
+// Aizsargā pret desmitiem API pieprasījumu sekundē, ja checkHIBP
+// tiktu izsaukts atkārtoti īsā laika periodā.
+function debounce(fn, delay) {
+    let timer = null;
+    return function (...args) {
+        clearTimeout(timer);
+        timer = setTimeout(() => fn.apply(this, args), delay);
+    };
+}
+
+async function checkHIBPRaw(pwd) {
     const hibpEl = document.getElementById('hibpText');
     const hibpItem = document.getElementById('hibpItem');
     if (!hibpEl) return;
@@ -343,6 +417,9 @@ async function checkHIBP(pwd) {
     }
 }
 
+// Publiskā, debounced versija — 400ms aizture pasargā no API pārblīvēšanas
+const checkHIBP = debounce(checkHIBPRaw, 400);
+
 // ── Kopēšana ────────────────────────────────────────────────────
 function copyPassword() {
     const pwd = passwordEl.textContent;
@@ -350,6 +427,16 @@ function copyPassword() {
     navigator.clipboard.writeText(pwd).then(() => {
         notification.classList.add('show');
         setTimeout(() => notification.classList.remove('show'), 2000);
+
+        // Vizuāla atsauksme tieši uz pašas pogas — ikona uz 2 sekundēm
+        // nomainās uz ieķeksējumu, nevis paļaujas tikai uz uznirstošo paziņojumu
+        const originalHTML = copyBtn.innerHTML;
+        copyBtn.innerHTML = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+        copyBtn.style.color = '#3BA55D';
+        setTimeout(() => {
+            copyBtn.innerHTML = originalHTML;
+            copyBtn.style.color = '';
+        }, 2000);
     });
 }
 
@@ -386,8 +473,17 @@ const overlay       = document.getElementById('drawerOverlay');
 const settingsBtn   = document.getElementById('settingsBtn');
 const drawerClose   = document.getElementById('drawerClose');
 
-function openDrawer()  { drawer.classList.add('open'); overlay.classList.add('open'); }
-function closeDrawer() { drawer.classList.remove('open'); overlay.classList.remove('open'); }
+function openDrawer() {
+    drawer.classList.add('open');
+    overlay.classList.add('open');
+    settingsBtn?.setAttribute('aria-expanded', 'true');
+}
+
+function closeDrawer() {
+    drawer.classList.remove('open');
+    overlay.classList.remove('open');
+    settingsBtn?.setAttribute('aria-expanded', 'false');
+}
 
 settingsBtn.addEventListener('click', openDrawer);
 drawerClose.addEventListener('click', closeDrawer);

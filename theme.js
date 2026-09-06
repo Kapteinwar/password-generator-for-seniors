@@ -1,8 +1,3 @@
-// ═══════════════════════════════════════════════════════════════
-// theme.js — gaišā/tumšā režīma pārslēgs
-// Pievienot <head> PIRMS CSS <link> tagiem, lai izvairītos no
-// "zibšņa" (flash) nepareizajā tēmā ielādes laikā.
-// ═══════════════════════════════════════════════════════════════
 
 (function () {
     const saved = localStorage.getItem('theme');

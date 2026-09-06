@@ -76,6 +76,13 @@
                     <span class="toggle-track"></span>
                 </label>
             </div>
+            <div class="toggle-row">
+                <span class="toggle-label"><span data-i18n="optNoAmbiguous">Izslēgt līdzīgas rakstzīmes (1, l, I, 0, O)</span></span>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="noAmbiguous">
+                    <span class="toggle-track"></span>
+                </label>
+            </div>
         </div>
 
         <div class="drawer-section">
@@ -149,7 +156,7 @@
         <p class="input-hint" data-i18n="inputHint">Ievadi vārdu vai savu esošo paroli, vai atstāj tukšu pilnīgai nejaušībai.</p>
 
         <!-- Statistikas panelis -->
-        <div class="stats-panel" id="statsPanel" style="display:none;">
+        <div class="stats-panel" id="statsPanel" style="display:none;" aria-live="polite">
             <div class="stats-hero">
                 <div class="stats-hero-icon" id="statsIcon">
                     <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -250,13 +257,13 @@
                 Pārbaudīt ievadīto paroli
             </button>
 
-            <button class="settings-link" id="settingsBtn" data-i18n="btnSettings">
+            <button class="settings-link" id="settingsBtn" data-i18n="btnSettings" aria-expanded="false" aria-controls="drawer">
                 Papildu iestatījumi (garums, simboli...)
             </button>
         </div>
     </main>
 
-    <div class="popup" id="notification" data-i18n="notificationCopied">Nokopēts!</div>
+    <div class="popup" id="notification" data-i18n="notificationCopied" aria-live="polite" role="status">Nokopēts!</div>
 
     <script src="valod.js"></script>
     <script src="jav.js"></script>

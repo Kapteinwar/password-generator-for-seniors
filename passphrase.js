@@ -1,13 +1,4 @@
-// ═══════════════════════════════════════════════════════════════
-// passphrase.js — Frāžu ģenerators (GALVENAIS piedāvājums)
-//
-// Lieto GALVENO ievades lauku (#userInput):
-//   • Tukšs lauks → pilnīgi nejauša frāze
-//   • Ievadīts vārds → frāze veidota ap šo vārdu (kā "sēkla")
-//
-// Latviešu → lokāls vārdu saraksts (~150 vārdi, bez garumzīmēm)
-// Angļu    → Datamuse API (bezmaksas, bez atslēgas, WordNet dati)
-// ═══════════════════════════════════════════════════════════════
+
 
 const LV_WORDS = [
     "suns","kaks","zivs","putns","lauva","laci","vilks","lapsa","zirgs",
@@ -38,7 +29,7 @@ function randomFrom(arr) {
     return arr[secureRandom(arr.length)];
 }
 
-// ── Lasa lietotāja pašizvēlētos vārdus no iestatījumiem ──
+// Lasa lietotāja pašizvēlētos vārdus no iestatījumiem 
 function getCustomWords() {
     const el = document.getElementById('customWords');
     if (!el || !el.value.trim()) return [];
@@ -60,7 +51,7 @@ function cleanLatvian(word) {
     return word.split('').map(c => map[c] || c).join('');
 }
 
-// ── Saliek gala frāzi no vārdu saraksta ──
+//  Saliek gala frāzi no vārdu saraksta 
 function buildPhrase(words) {
     const opts = getOpts();
 
@@ -89,7 +80,7 @@ function buildPhrase(words) {
     if (phrase.length > targetLen) {
         phrase = phrase.substring(0, targetLen);
     }
-    // Ja par īsu — pievieno vēl vienu vārdu
+    // Ja par īsu pievieno vēl vienu vārdu
     while (phrase.length < targetLen - 4 && words.length < 6) {
         const extra = randomFrom(LV_WORDS);
         if (!words.includes(extra)) {
@@ -102,7 +93,7 @@ function buildPhrase(words) {
     return phrase;
 }
 
-// ── Latviešu frāze (lokāls saraksts) ──
+// Latviešu frāze (lokāls saraksts) 
 function generatePhraseLV(seedWord) {
     let words = [];
 
@@ -122,12 +113,12 @@ function generatePhraseLV(seedWord) {
     return buildPhrase(words);
 }
 
-// ── Angļu frāze (Datamuse API) ──
+//  Angļu frāze (Datamuse API) 
 async function generatePhraseEN(seedWord) {
     let words = [];
     const fallback = ['cloud','river','stone','light','forest','eagle','storm','brave','swift','calm'];
 
-    // Pašizvēlētie vārdi — lieto tieši tos, bez API meklēšanas
+    // Pašizvēlētie vārdi lieto tieši tos, bez API meklēšanas
     const custom = getCustomWords();
     if (custom.length > 0) {
         words = custom.map(w => w.toLowerCase());

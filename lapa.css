@@ -295,11 +295,7 @@ main {
 
 /* ── Fiksē redzamību — style.css satur vecu animācijas noteikumu,
       kas padara h1/.about-section neredzamu, ja nav animation.js ── */
-.hero h1,
-.about-section {
-    opacity: 1 !important;
-    transform: none !important;
-}
+
 
 /* ── Dekoratīvs fons — punktu režģis + krāsaini izplūduši akcenti ──
       z-index:0 (nevis negatīvs!), lai nekad nepaslēptos zem body fona.

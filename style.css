@@ -294,10 +294,16 @@ nav {
     transform: translateY(0);
 }
 
+/* Tīra CSS animācija bez JS atkarības — animation.js vairs netiek
+   lietots, tāpēc elementi paši sevi parāda ar @keyframes, nevis
+   gaida ārēju skriptu, kas iestata opacity:1 */
+@keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(40px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
 h1, .card, .spline-wrapper, .about-section {
-    opacity: 0;
-    transform: translateY(40px);
-    transition: opacity 1.5s ease, transform 1.8s ease;
+    animation: fadeInUp 1.2s ease forwards;
 }
 
 h1:hover {
