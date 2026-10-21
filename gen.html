@@ -21,6 +21,10 @@
                 <span class="theme-switch-track"></span>
                 <span class="theme-switch-label" data-i18n="optLightTheme">Gaišs</span>
             </label>
+            <div class="text-size" role="group">
+                <button class="text-size-btn text-size-minus" data-i18n-title="textSmaller" title="Samazināt tekstu" aria-label="Samazināt tekstu">A−</button>
+                <button class="text-size-btn text-size-plus" data-i18n-title="textLarger" title="Palielināt tekstu" aria-label="Palielināt tekstu">A+</button>
+            </div>
             <div class="lang-switch">
                 <button class="lang-btn active" data-lang="lv">LV</button>
                 <button class="lang-btn" data-lang="en">EN</button>
@@ -28,7 +32,7 @@
         </div>
     </nav>
 
-    <!-- ── Iestatījumu panelis ── -->
+    <!-- Iestatījumu panelis -->
     <div class="drawer-overlay" id="drawerOverlay"></div>
     <aside class="drawer" id="drawer">
         <div class="drawer-header">
@@ -155,6 +159,13 @@
         </div>
         <p class="input-hint" data-i18n="inputHint">Ievadi vārdu vai savu esošo paroli, vai atstāj tukšu pilnīgai nejaušībai.</p>
 
+        <!-- Atcerēšanās palīgs -->
+        <div class="memory-box" id="memoryBox" style="display:none;" aria-live="polite">
+            <p class="memory-title" data-i18n="memTitle">Kā to atcerēties?</p>
+            <p class="memory-text" id="memoryText"></p>
+            <button class="btn-print" id="printBtn" data-i18n="btnPrint">Drukāt paroles kartīti</button>
+        </div>
+
         <!-- Statistikas panelis -->
         <div class="stats-panel" id="statsPanel" style="display:none;" aria-live="polite">
             <div class="stats-hero">
@@ -209,7 +220,6 @@
             <div class="char-breakdown" id="charBreakdown"></div>
         </div>
 
-        <!-- Eksperta panelis, parādās ja ieslēgts iestatījumos -->
         <div class="expert-panel" id="expertPanel" style="display:none;">
             <p class="expert-title" data-i18n="expertPanelTitle">Tehniskās detaļas</p>
 
@@ -262,6 +272,9 @@
             </button>
         </div>
     </main>
+
+    <!-- Drukājamā paroles kartīte (redzama tikai drukājot) -->
+    <div class="print-card" id="printCard"></div>
 
     <div class="popup" id="notification" data-i18n="notificationCopied" aria-live="polite" role="status">Nokopēts!</div>
 

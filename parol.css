@@ -52,7 +52,7 @@ body { overflow-x: hidden; }
     top: 0;
     right: 0;
     width: 360px;
-    height: 100vh;
+    height: calc(100vh / var(--zoom, 1));
     background: var(--bg-darker);
     border-left: 1px solid var(--bg-light);
     z-index: 101;
@@ -112,19 +112,19 @@ body { overflow-x: hidden; }
 }
 
 .drawer-section-title {
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 800;
     text-transform: uppercase;
     letter-spacing: 0.1em;
     color: var(--text);
-    opacity: 0.6;
+    opacity: 0.85;
     margin: 0;
 }
 
 .drawer-hint {
-    font-size: 13px;
+    font-size: 15px;
     color: var(--text);
-    opacity: 0.75;
+    opacity: 0.9;
     line-height: 1.5;
     margin: 0;
 }
@@ -220,7 +220,7 @@ body { overflow-x: hidden; }
     gap: 6px;
 }
 .toggle-sub {
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 400;
     color: var(--text);
     opacity: 0.7;
@@ -276,6 +276,13 @@ h1 {
     text-align: center;
 }
 
+/* Gaišajā režīmā virsrakstam jābūt tumšam, citādi tas nav redzams */
+[data-theme="light"] h1 {
+    background: linear-gradient(135deg, #060607 0%, #4752C4 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+}
+
 .subtitle {
     font-size: 17px;
     color: var(--text);
@@ -325,7 +332,8 @@ h1 {
     font-size: 19px;
     color: var(--text-bright);
     word-break: break-all;
-    cursor: pointer;
+    cursor: text;
+    user-select: all;
     text-align: left;
     min-width: 0;
 }
@@ -388,7 +396,7 @@ h1 {
 }
 
 .stats-hero-label {
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.08em;
@@ -424,7 +432,7 @@ h1 {
 
 /* Skaidrojums */
 .stats-explain {
-    font-size: 14px;
+    font-size: 16px;
     color: var(--text);
     margin: 0;
     line-height: 1.55;
@@ -456,9 +464,9 @@ h1 {
     font-size: 20px;
 }
 .stats-item-label {
-    font-size: 12px;
+    font-size: 15px;
     color: var(--text);
-    opacity: 0.7;
+    opacity: 0.9;
 }
 .stats-item-val {
     font-size: 17px;
@@ -480,7 +488,7 @@ h1 {
     background: var(--bg-dark);
     border-radius: 8px;
     padding: 6px 12px;
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 600;
 }
 .char-pill-dot {
@@ -608,9 +616,9 @@ h1 {
 
 /* ── Ievades pamācība ── */
 .input-hint {
-    font-size: 14px;
+    font-size: 16px;
     color: var(--text);
-    opacity: 0.65;
+    opacity: 0.85;
     margin: -6px 0 4px;
     text-align: center;
     line-height: 1.4;
@@ -760,9 +768,9 @@ h1 {
 }
 
 .randomness-endpoint {
-    font-size: 11px;
+    font-size: 13px;
     color: var(--text);
-    opacity: 0.65;
+    opacity: 0.85;
     white-space: nowrap;
     flex-shrink: 0;
 }
@@ -885,4 +893,101 @@ h1 {
 .expert-hash-kept {
     color: var(--text);
     opacity: 0.4;
+}
+/* ── Atcerēšanās palīgs ── */
+.memory-box {
+    width: 100%;
+    box-sizing: border-box;
+    background: var(--bg-gray);
+    border: 1px solid var(--bg-light);
+    border-left: 4px solid var(--green);
+    border-radius: 14px;
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    text-align: left;
+    animation: fadeUp 0.3s ease;
+}
+
+.memory-title {
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--text-bright);
+    margin: 0;
+}
+
+.memory-text {
+    font-size: 17px;
+    color: var(--text);
+    line-height: 1.6;
+    margin: 0;
+}
+
+.memory-text strong {
+    color: var(--text-bright);
+}
+
+.memory-sub {
+    font-size: 15px;
+    opacity: 0.85;
+}
+
+.btn-print {
+    align-self: flex-start;
+    background: transparent;
+    color: var(--text-bright);
+    border: 2px solid var(--green);
+    border-radius: 12px;
+    padding: 10px 16px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-print:hover {
+    background: var(--green);
+    color: white;
+}
+
+.btn-print:focus-visible {
+    outline: 3px solid var(--primary);
+    outline-offset: 3px;
+}
+
+/* ── Drukājamā kartīte: ekrānā paslēpta ── */
+.print-card { display: none; }
+
+@media print {
+    body > *:not(.print-card) { display: none !important; }
+    body { background: #fff !important; }
+    body::before, body::after { display: none !important; }
+
+    .print-card {
+        display: block !important;
+        color: #000;
+        background: #fff;
+        font-family: Arial, sans-serif;
+        border: 2px dashed #000;
+        border-radius: 12px;
+        padding: 28px 32px;
+        max-width: 640px;
+        margin: 20px auto;
+    }
+    .print-card h2 { font-size: 28px; margin: 0 0 18px; }
+    .pc-label { font-size: 16px; margin: 14px 0 6px; }
+    .pc-line { border-bottom: 1px solid #000; height: 28px; }
+    .pc-password {
+        font-family: 'Courier New', monospace;
+        font-size: 28px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        word-break: break-all;
+        padding: 10px 12px;
+        border: 1px solid #000;
+        border-radius: 8px;
+    }
+    .pc-hint { font-size: 16px; font-style: italic; margin: 10px 0 0; }
+    .pc-tips { font-size: 15px; margin: 18px 0 0; padding-left: 20px; line-height: 1.6; }
 }

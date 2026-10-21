@@ -66,3 +66,44 @@
     --text-lg: 1.25rem;
     --text-xl: 1.56rem;
 }
+
+/* ── Teksta lielums (A− / A+), izvēle saglabāta localStorage ── */
+[data-textsize="1"] { --zoom: 1.15; }
+[data-textsize="2"] { --zoom: 1.3; }
+
+nav, main, .drawer, .popup {
+    zoom: var(--zoom, 1);
+}
+
+.text-size {
+    display: flex;
+    gap: 6px;
+}
+
+.text-size-btn {
+    background-color: var(--bg-gray);
+    color: var(--text-bright);
+    border: 1px solid var(--bg-light);
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    min-width: 44px;
+    transition: var(--transition);
+}
+
+.text-size-btn:hover:not(:disabled) {
+    background-color: var(--primary);
+    color: white;
+}
+
+.text-size-btn:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+.text-size-btn:focus-visible {
+    outline: 3px solid var(--primary);
+    outline-offset: 2px;
+}

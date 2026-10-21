@@ -1,6 +1,3 @@
-// ═══════════════════════════════════════════════════════════════
-// jav.js — galvenā loģika ar statistikas paneli
-// ═══════════════════════════════════════════════════════════════
 
 const passwordEl    = document.getElementById('password');
 const userInput     = document.getElementById('userInput');
@@ -14,8 +11,11 @@ const bar           = document.getElementById('bar');
 const notification  = document.getElementById('notification');
 const statsPanel    = document.getElementById('statsPanel');
 
-// Izseko kā parole tika iegūta — vajadzīgs "viegli atcerēties?" novērtējumam
-let lastGenMode = 'random'; // 'phrase' | 'random' | 'improved' | 'checked'
+// Izseko kā parole tika iegūta 
+let lastGenMode = 'random';
+
+// true = frāzēm stiprumu rēķina pēc vārdu skaita (godīgāk, bet frāzes izskatās vājākas)
+const USE_WORD_ENTROPY = false;
 
 function secureRandom(max) {
     const arr = new Uint32Array(1);
@@ -23,8 +23,6 @@ function secureRandom(max) {
     return arr[0] % max;
 }
 
-// Fisher-Yates (Knuth) sajaukšanas algoritms — matemātiski vienmērīgs,
-// atšķirībā no .sort(() => Math.random() - 0.5), kas rada nosliece (bias)
 function fisherYatesShuffle(arr) {
     for (let i = arr.length - 1; i > 0; i--) {
         const j = secureRandom(i + 1);
@@ -33,28 +31,21 @@ function fisherYatesShuffle(arr) {
     return arr;
 }
 
-// ── Droši aprēķini garām parolēm ────────────────────────────────
-// Math.pow(R, length) garām parolēm (piem., pārbaudot ielīmētu esošu
-// paroli bez garuma ierobežojuma) var pārsniegt Number.MAX_VALUE un
-// kļūt par Infinity. Tā vietā entropiju un kombinācijas rēķina caur
-// logaritmiem, kas paliek precīzi un galīgi (finite) jebkuram garumam.
-
+// Droši aprēķini garām parolēm 
 function calcEntropySafe(R, length) {
     if (R <= 0 || length <= 0) return 0;
-    return length * Math.log2(R); // = log2(R^length), bet bez pārpildes
+    return length * Math.log2(R); 
 }
 
 function calcLog10CombinationsSafe(R, length) {
     if (R <= 0 || length <= 0) return 0;
-    return length * Math.log10(R); // = log10(R^length), bez pārpildes
+    return length * Math.log10(R);
 }
 
-// Formatē kombināciju skaitu (piem. "3.421e+42") tieši no log10 vērtības,
-// nekad neaprēķinot pašu R^length skaitli
 function formatCombinationsFromLog10(log10Value) {
     if (log10Value <= 0) return '1';
     const exponent = Math.floor(log10Value);
-    const mantissa = Math.pow(10, log10Value - exponent); // droši, jo daļskaitlis ir mazs
+    const mantissa = Math.pow(10, log10Value - exponent); 
     return `${mantissa.toFixed(3)}e+${exponent}`;
 }
 
@@ -72,7 +63,7 @@ function getOpts() {
     };
 }
 
-// ── Paroles ģenerēšana ──────────────────────────────────────────
+// Paroles ģenerēšana
 const CHARS = {
     upper:   'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
     lower:   'abcdefghijklmnopqrstuvwxyz',
@@ -80,7 +71,6 @@ const CHARS = {
     symbols: '!@#$%^&*_+-='
 };
 
-// Rakstzīmes, ko viegli sajaukt, manuāli pārrakstot paroli (piem., no papīra)
 const AMBIGUOUS_CHARS = '1lI0O';
 
 function removeAmbiguous(str) {
@@ -91,8 +81,6 @@ function generatePassword() {
     const opts   = getOpts();
     const length = +lengthEl.value;
 
-    // Ja ieslēgts, izfiltrē 1/l/I/0/O no katras rakstzīmju kopas PIRMS
-    // izvēles, lai arī garantētās rakstzīmes nekad nebūtu neskaidras
     const filt = s => opts.noAmbiguous ? removeAmbiguous(s) : s;
 
     let pool = '';
@@ -108,57 +96,41 @@ function generatePassword() {
     let pwd = guaranteed;
     while (pwd.length < length) pwd += pool[secureRandom(pool.length)];
 
-    // Sajauc rakstzīmes (Fisher-Yates)
     return fisherYatesShuffle(pwd.split('')).join('').substring(0, length);
 }
 
-// ── Teksta uzlabošana ───────────────────────────────────────────
+// Teksta uzlabošana
+// Lietotāja teksts paliek atpazīstams: netiek nogriezts un netiek aizstāti burti
+// (NIST norāda, ka aizstāšana "a" -> "@" ir paredzama). Ja teksts ir par īsu,
+// tiek pievienoti viegli atcerami vārdi, nevis nejaušas rakstzīmes.
 function improveUserPassword(text) {
     if (!text || !text.trim()) return null;
     const opts = getOpts();
-    let imp = text.trim();
+    const lang = typeof currentLang !== 'undefined' ? currentLang : 'lv';
 
-    const lvMap = {
-        'ā':'a','č':'c','ē':'e','ģ':'g','ī':'i','ķ':'k',
-        'ļ':'l','ņ':'n','š':'s','ū':'u','ž':'z',
-        'Ā':'A','Č':'C','Ē':'E','Ģ':'G','Ī':'I','Ķ':'K',
-        'Ļ':'L','Ņ':'N','Š':'S','Ū':'U','Ž':'Z'
-    };
-    imp = imp.split('').map(c => lvMap[c] || c).join('');
+    let base = cleanLatvian(text.trim().replace(/\s+/g, ''));
+    if (opts.useUpper && base.length > 0) base = base[0].toUpperCase() + base.slice(1);
 
-    if (opts.useSymbols) {
-        // 'i'->'1' un 'o'->'0' izlaisti, ja ieslēgts "Izslēgt līdzīgas rakstzīmes",
-        // jo tieši šie divi aizvietojumi rada neskaidrību (1/l/I un 0/O sajaukšanu)
-        const leet = opts.noAmbiguous
-            ? { 'a':'@', 'e':'3', 's':'$' }
-            : { 'a':'@', 'e':'3', 'i':'1', 'o':'0', 's':'$' };
-        imp = imp.split('').map((c,i) => {
-            const l = c.toLowerCase();
-            return (leet[l] && i % 3 === 0) ? leet[l] : c;
-        }).join('');
+    const parts = [base];
+    const suffixLen = (opts.useNumbers ? 2 : 0) + (opts.useSymbols ? 1 : 0);
+    const curLen = () => parts.join('').length + (opts.useSymbols ? parts.length - 1 : 0) + suffixLen;
+    const pool = getWordPool(lang);
+
+    while (curLen() < +lengthEl.value && parts.length < 5) {
+        parts.push(capitalize(randomFrom(pool)));
     }
 
-    if (opts.useUpper && imp.length > 0) imp = imp[0].toUpperCase() + imp.slice(1);
-
-    if (opts.useNumbers && !/[0-9]/.test(imp)) {
-        const numPool = opts.noAmbiguous ? removeAmbiguous(CHARS.numbers) : CHARS.numbers;
-        imp += numPool[secureRandom(numPool.length)] + numPool[secureRandom(numPool.length)];
-    }
-
-    if (opts.useSymbols) imp += '!@#$%^&*'[secureRandom(8)];
-
-    const filt = s => opts.noAmbiguous ? removeAmbiguous(s) : s;
-    const pool = (opts.useLower ? filt(CHARS.lower) : '') +
-                 (opts.useUpper ? filt(CHARS.upper) : '') +
-                 (opts.useNumbers ? filt(CHARS.numbers) : '') +
-                 (opts.useSymbols ? CHARS.symbols : '') || CHARS.lower;
-
-    const len = +lengthEl.value;
-    while (imp.length < len) imp += pool[secureRandom(pool.length)];
-    return imp.substring(0, len);
+    let imp = '';
+    parts.forEach((p, i) => {
+        imp += p;
+        if (opts.useSymbols && i < parts.length - 1) imp += randomFrom(FRASE_SYMBOLS);
+    });
+    if (opts.useNumbers) imp += String(secureRandom(90) + 10);
+    if (opts.useSymbols) imp += randomFrom(END_SYMBOLS);
+    return imp;
 }
 
-// ── Parādīt paroli ──────────────────────────────────────────────
+// Parādīt paroli
 function showPassword(pwd) {
     userInput.style.display = 'none';
     passwordEl.style.display = 'block';
@@ -174,6 +146,7 @@ function showPassword(pwd) {
     }
 
     updateExpertPanel(pwd, opts.expertMode);
+    renderMemoryBox(pwd);
 
     if (opts.autoCheck) checkHIBP(pwd);
 }
@@ -187,42 +160,101 @@ function hidePassword() {
     if (clearBtn) clearBtn.style.display = 'none';
     const expertPanel = document.getElementById('expertPanel');
     if (expertPanel) expertPanel.style.display = 'none';
+    const memoryBox = document.getElementById('memoryBox');
+    if (memoryBox) memoryBox.style.display = 'none';
 }
 
-// ── Statistikas panelis ─────────────────────────────────────────
+// Atcerēšanās palīgs
+// Frāzei parāda vārdus ar garumzīmēm, lai senioram būtu vieglāk iztēloties ainu.
+// Ray et al. (2021): seniori paroles bieži pieraksta, tāpēc ir arī drukājama kartīte.
+function escapeHTML(str) {
+    return str.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function renderMemoryBox(pwd) {
+    const box  = document.getElementById('memoryBox');
+    const text = document.getElementById('memoryText');
+    if (!box || !text) return;
+    const t = getCurrentTranslations();
+
+    if (lastGenMode === 'phrase' && typeof lastPhraseInfo !== 'undefined' && lastPhraseInfo) {
+        const words = lastPhraseInfo.words.map(w => `<strong>${escapeHTML(w)}</strong>`).join(', ');
+        let end = '';
+        if (lastPhraseInfo.digits || lastPhraseInfo.endSym) {
+            end = ` ${t.memHintEnd} <strong>${escapeHTML(lastPhraseInfo.digits + lastPhraseInfo.endSym)}</strong>`;
+        }
+        text.innerHTML = `${t.memHintIntro} ${words}.${end}<br><span class="memory-sub">${t.memHintSep}</span>`;
+    } else if (lastGenMode === 'improved') {
+        text.textContent = t.memHintImproved;
+    } else {
+        text.textContent = t.memHintOther;
+    }
+    box.style.display = 'flex';
+}
+
+function printPasswordCard() {
+    const pwd = getCurrentPasswordText();
+    if (!pwd) return;
+    const t = getCurrentTranslations();
+    const card = document.getElementById('printCard');
+    const today = new Date().toLocaleDateString(currentLang === 'en' ? 'en-GB' : 'lv-LV');
+
+    let hint = '';
+    if (lastGenMode === 'phrase' && lastPhraseInfo) {
+        hint = `<p class="pc-hint">${t.memHintIntro} ${lastPhraseInfo.words.map(escapeHTML).join(', ')}` +
+               (lastPhraseInfo.digits || lastPhraseInfo.endSym ? ` ${t.memHintEnd} ${escapeHTML(lastPhraseInfo.digits + lastPhraseInfo.endSym)}` : '') + '</p>';
+    }
+
+    card.innerHTML = `
+        <h2>${t.printTitle}</h2>
+        <p class="pc-label">${t.printWhere}</p>
+        <div class="pc-line"></div>
+        <p class="pc-label">${t.printPassword}</p>
+        <div class="pc-password">${escapeHTML(pwd)}</div>
+        ${hint}
+        <p class="pc-label">${t.printDate} ${today}</p>
+        <ul class="pc-tips">
+            <li>${t.printTip1}</li>
+            <li>${t.printTip2}</li>
+            <li>${t.printTip3}</li>
+        </ul>`;
+    window.print();
+}
+
+// Statistikas panelis
 function updateStats(pwd) {
     const t = getCurrentTranslations();
 
-    // Stiprums
-    let score = 0;
-    if (pwd.length >= 16) score += 30;
-    else if (pwd.length >= 12) score += 20;
-    else if (pwd.length >= 8)  score += 10;
-    if (/[a-z]/.test(pwd)) score += 20;
-    if (/[A-Z]/.test(pwd)) score += 20;
-    if (/[0-9]/.test(pwd)) score += 15;
-    if (/[^A-Za-z0-9]/.test(pwd)) score += 15;
-
-    let label, color, pct, explain;
-    if (score < 40) {
-        label = t.strengthWeak;   color = '#ED4245'; pct = '20%';  explain = t.explainWeak;
-    } else if (score < 70) {
-        label = t.strengthMedium; color = '#FAA81A'; pct = '50%';  explain = t.explainMedium;
-    } else if (score < 90) {
-        label = t.strengthGood;   color = '#3BA55D'; pct = '75%';  explain = t.explainGood;
-    } else {
-        label = t.strengthStrong; color = '#3BA55D'; pct = '100%'; explain = t.explainStrong;
-    }
-
-    // Brutāla spēka laiks
+    // Rakstzīmju kopas lielums R un entropija E = L * log2(R)
     let R = 0;
     if (/[a-z]/.test(pwd)) R += 26;
     if (/[A-Z]/.test(pwd)) R += 26;
     if (/[0-9]/.test(pwd)) R += 10;
     if (/[^A-Za-z0-9]/.test(pwd)) R += 32;
-    const secs    = Math.pow(R, pwd.length) / 10_000_000_000;
-    const entropy = Math.round(calcEntropySafe(R || 26, pwd.length));
+    let entropy = calcEntropySafe(R || 26, pwd.length);
+
+    // Frāzei uzbrucējs min vārdus, nevis atsevišķas rakstzīmes,
+    // tāpēc izmanto vārdu entropiju (aprēķināta passphrase.js)
+    if (USE_WORD_ENTROPY && lastGenMode === 'phrase' && typeof lastPhraseEntropy === 'number') {
+        entropy = Math.min(entropy, lastPhraseEntropy);
+    }
+
+    // Uzlaušanas laiks pie 10 miljardiem minējumu sekundē
+    const secs    = Math.pow(2, entropy) / 10_000_000_000;
     const timeStr = formatTime(secs, t);
+
+    // Stipruma vērtējums balstīts uz to pašu entropiju, tāpēc tas
+    // vienmēr sakrīt ar parādīto uzlaušanas laiku
+    let label, color, pct, explain;
+    if (entropy < 40) {
+        label = t.strengthWeak;   color = '#ED4245'; pct = '20%';  explain = t.explainWeak;
+    } else if (entropy < 60) {
+        label = t.strengthMedium; color = '#FAA81A'; pct = '50%';  explain = t.explainMedium;
+    } else if (entropy < 80) {
+        label = t.strengthGood;   color = '#3BA55D'; pct = '75%';  explain = t.explainGood;
+    } else {
+        label = t.strengthStrong; color = '#3BA55D'; pct = '100%'; explain = t.explainStrong;
+    }
 
     // Rakstzīmju skaits pēc veida
     const nLower   = (pwd.match(/[a-z]/g) || []).length;
@@ -239,7 +271,7 @@ function updateStats(pwd) {
     document.getElementById('statsTimeVal').style.color    = secs < 3600 ? '#ED4245' : secs < 31536000 ? '#FAA81A' : '#3BA55D';
     document.getElementById('statsExplain').textContent    = explain || '';
     document.getElementById('statsLen').textContent        = pwd.length + ' ' + (t.charsUnit || 'zīmes');
-    // Viegli atcerēties? — balstīts uz TO, KĀ parole tika iegūta, nevis uz uzminēšanu no teksta
+    // Viegli atcerēties iestatijumi
     const memEl = document.getElementById('statsMemory');
     if (memEl) {
         let memLabel, memColor;
@@ -256,11 +288,11 @@ function updateStats(pwd) {
         memEl.style.color = memColor;
     }
 
-    // Nejaušības līmenis — vizuāla skala (1-5 punkti), NAV bitu skaitlis
+    // Nejaušības līmenis 
     const scaleEl = document.getElementById('randomScale');
     if (scaleEl) {
         const dots = scaleEl.querySelectorAll('.randomness-dot');
-        const filledCount = Math.min(5, Math.max(1, Math.round(entropy / 26)));
+        const filledCount = Math.min(5, Math.max(1, Math.round(entropy / 20)));
         const tone = entropy < 40 ? 'weak' : entropy < 70 ? 'medium' : 'strong';
         dots.forEach((dot, i) => {
             dot.className = 'randomness-dot';
@@ -291,10 +323,29 @@ function updateStats(pwd) {
         `;
         breakdown.appendChild(pill);
     });
+
+    // Ja parole jau atrasta noplūdēs, tā vienmēr ir vāja
+    applyBreachOverride(pwd);
+}
+
+// Noplūdēs atrasta parole: vērtējums vienmēr "Vāja", neatkarīgi no garuma
+let lastBreach = { pwd: null, count: 0 };
+
+function applyBreachOverride(pwd) {
+    if (lastBreach.pwd !== pwd || lastBreach.count <= 0) return;
+    const t = getCurrentTranslations();
+    const red = '#ED4245';
+    document.getElementById('statsIcon').style.color        = red;
+    document.getElementById('statsStrengthVal').textContent = t.strengthWeak;
+    document.getElementById('statsStrengthVal').style.color = red;
+    document.getElementById('statsTimeVal').textContent     = t.breachTime || 'Var uzminēt uzreiz';
+    document.getElementById('statsTimeVal').style.color     = red;
+    document.getElementById('statsExplain').textContent     = t.explainBreached;
+    bar.style.width = '10%';
+    bar.style.backgroundColor = red;
 }
 
 function formatTime(s, t) {
-    // Vienmēr rāda konkrētu skaitli — nevis vispārīgus formulējumus
     if (s < 1)          return `< 1 ${t.timeSec || 'sekunde'}`;
     if (s < 60)         return `~${Math.round(s)} ${t.timeSec || 'sekundes'}`;
     if (s < 3600)       return `~${Math.round(s/60)} ${t.timeMin || 'minūtes'}`;
@@ -306,7 +357,7 @@ function formatTime(s, t) {
     return t.timeTril || 'Vairāk nekā triljoni gadu ✓✓';
 }
 
-// ── Eksperta panelis — tehniskās detaļas ────────────────────────
+//Eksperta panelis tehniskās detaļas
 async function updateExpertPanel(pwd, isEnabled) {
     const panel = document.getElementById('expertPanel');
     if (!panel) return;
@@ -325,8 +376,7 @@ async function updateExpertPanel(pwd, isEnabled) {
     if (/[0-9]/.test(pwd)) R += 10;
     if (/[^A-Za-z0-9]/.test(pwd)) R += 32;
 
-    // Droši aprēķini caur logaritmiem — nekad nerada Infinity pat ļoti garām
-    // ievadītām parolēm (piem., pārbaudot ielīmētu esošu paroli bez garuma limita)
+    // Droši aprēķins
     const entropy = calcEntropySafe(R, pwd.length);
     const log10Combinations = calcLog10CombinationsSafe(R, pwd.length);
 
@@ -345,8 +395,6 @@ async function updateExpertPanel(pwd, isEnabled) {
     const speedList = document.getElementById('expSpeedList');
     speedList.innerHTML = '';
     speeds.forEach(s => {
-        // seconds = kombinācijas / ātrums, rēķināts droši caur log10,
-        // lai izvairītos no Infinity pat ļoti garām ievadītām parolēm
         const log10Seconds = log10Combinations - Math.log10(s.rate);
         const seconds = log10Seconds < 250 ? Math.pow(10, log10Seconds) : Infinity;
         const row = document.createElement('div');
@@ -367,10 +415,7 @@ async function updateExpertPanel(pwd, isEnabled) {
     }
 }
 
-// ── HIBP pārbaude ───────────────────────────────────────────────
-// Debounce — aizkavē funkcijas izsaukumu, kamēr ievade turpinās.
-// Aizsargā pret desmitiem API pieprasījumu sekundē, ja checkHIBP
-// tiktu izsaukts atkārtoti īsā laika periodā.
+// HIBP pārbaude
 function debounce(fn, delay) {
     let timer = null;
     return function (...args) {
@@ -404,7 +449,9 @@ async function checkHIBPRaw(pwd) {
             if (ls === suffix) { found = parseInt(cnt, 10); break; }
         }
 
+        lastBreach = { pwd, count: found };
         if (found > 0) {
+            applyBreachOverride(pwd);
             hibpEl.textContent = `${t.hibpFound || '⚠ Atrasta'} (${found.toLocaleString()}×)`;
             hibpEl.style.color = '#ED4245';
         } else {
@@ -417,19 +464,15 @@ async function checkHIBPRaw(pwd) {
     }
 }
 
-// Publiskā, debounced versija — 400ms aizture pasargā no API pārblīvēšanas
 const checkHIBP = debounce(checkHIBPRaw, 400);
 
-// ── Kopēšana ────────────────────────────────────────────────────
+// Kopēšana
 function copyPassword() {
     const pwd = passwordEl.textContent;
     if (!pwd || passwordEl.style.display === 'none') return;
     navigator.clipboard.writeText(pwd).then(() => {
         notification.classList.add('show');
         setTimeout(() => notification.classList.remove('show'), 2000);
-
-        // Vizuāla atsauksme tieši uz pašas pogas — ikona uz 2 sekundēm
-        // nomainās uz ieķeksējumu, nevis paļaujas tikai uz uznirstošo paziņojumu
         const originalHTML = copyBtn.innerHTML;
         copyBtn.innerHTML = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
         copyBtn.style.color = '#3BA55D';
@@ -437,10 +480,10 @@ function copyPassword() {
             copyBtn.innerHTML = originalHTML;
             copyBtn.style.color = '';
         }, 2000);
-    });
+    }).catch(() => alert(getCurrentTranslations().alertCopyFail));
 }
 
-// ── Atgriež pašreiz redzamo/ievadīto paroli, vai null, ja nav ──
+// Atgriež pašreiz redzamo ievadīto paroli, vai null, ja nav nekā
 function getCurrentPasswordText() {
     if (passwordEl.style.display !== 'none' && passwordEl.textContent) {
         return passwordEl.textContent;
@@ -448,8 +491,7 @@ function getCurrentPasswordText() {
     return null;
 }
 
-// ── Pārzīmē statistiku, ja parole jau tiek rādīta —
-//    izsauc pēc valodas maiņas vai iestatījumu maiņas ──
+// Pārzīmes statistika
 function refreshStrength() {
     const pwd = getCurrentPasswordText();
     if (!pwd) return;
@@ -465,9 +507,10 @@ function refreshStrength() {
     if (typeof updateExpertPanel === 'function') {
         updateExpertPanel(pwd, opts.expertMode);
     }
+    renderMemoryBox(pwd);
 }
 
-// ── Sānu panelis ────────────────────────────────────────────────
+// Sānu panelis 
 const drawer        = document.getElementById('drawer');
 const overlay       = document.getElementById('drawerOverlay');
 const settingsBtn   = document.getElementById('settingsBtn');
@@ -489,12 +532,12 @@ settingsBtn.addEventListener('click', openDrawer);
 drawerClose.addEventListener('click', closeDrawer);
 overlay.addEventListener('click', closeDrawer);
 
-// ── Slīdnis ─────────────────────────────────────────────────────
+// Slīdnis 
 lengthEl.addEventListener('input', () => {
     lengthDisplay.textContent = lengthEl.value;
 });
 
-// ── Pogas ────────────────────────────────────────────────────────
+// Pogas
 improveBtn.addEventListener('click', () => {
     lastGenMode = 'improved';
     const pwd = improveUserPassword(userInput.value);
@@ -512,7 +555,6 @@ checkBtn.addEventListener('click', () => {
 document.getElementById('phrasebtn')?.addEventListener('click', () => {
     const opts = getOpts();
     if (opts.forceSimple) {
-        // Lietotājs izvēlējies parastu paroli — ignorē frāžu loģiku
         lastGenMode = 'random';
         showPassword(generatePassword());
     } else if (typeof generatePassphrase === 'function') {
@@ -525,12 +567,9 @@ userInput.addEventListener('keypress', e => {
 });
 
 copyBtn.addEventListener('click', copyPassword);
+document.getElementById('printBtn')?.addEventListener('click', printPasswordCard);
 clearBtn?.addEventListener('click', hidePassword);
-passwordEl.addEventListener('click', hidePassword);
 
-// ── Reāllaika reakcija uz iestatījumu maiņām ──
-// Ja parole jau tiek rādīta, iestatījumu maiņa uzreiz atjaunina skatu,
-// nevis prasa vēlreiz ģenerēt/pārbaudīt paroli.
 ['showStats', 'expertMode'].forEach(id => {
     document.getElementById(id)?.addEventListener('change', refreshStrength);
 });

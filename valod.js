@@ -26,10 +26,10 @@ const translations = {
         feature2Text: 'Izvēlieties starp vārdiem vai simboliem, atkarībā no tā, kā jums ērtāk atcerēties.',
         feature3Title: 'Ātri un vienkārši',
         feature3Text: 'Viena poga, un jūsu jaunā drošā parole ir gatava lietošanai.',
-        feature4Title: 'Maksimāla aizsardzība',
-        feature4Text: 'Katru paroli var pielāgot tieši jūsu vajadzībām un drošības līmenim.',
+        feature4Title: 'Pārbaude pret noplūdēm',
+        feature4Text: 'Rīks pārbauda, vai parole nav atrasta zināmās datu noplūdēs, un pašu paroli nekur nenosūta.',
 
-        genTitle: 'Paroļu Ģenerētājs',
+        genTitle: 'Paroļu Ģenerators',
         genSubtitle: 'Izveido drošu paroli vai pārbaudi savu esošo',
         inputPlaceholder: 'Ievadi savu paroli vai izveido jaunu...',
 
@@ -100,6 +100,8 @@ const translations = {
         explainMedium: 'Vidēja parole. Labāka, bet vēl var uzlabot. Mēģini pievienot lielākos burtus vai simbolus.',
         explainGood:   'Laba parole! Uzbrucējam vajadzētu daudzus gadus, lai to uzlauztu.',
         explainStrong: 'Lieliski! Šī parole ir ļoti droša. To uzlauzt praktiski nav iespējams.',
+        explainBreached: 'Šī parole jau ir atrasta datu noplūdēs, tāpēc uzbrucēji to var uzminēt uzreiz. Lūdzu, neizmanto to!',
+        breachTime: 'Var uzminēt uzreiz',
 
         timeLess1sec: 'Mazāk par sekundi',
         timeSec: 'sekundes', timeMin: 'minūtes', timeHrs: 'stundas',
@@ -109,8 +111,25 @@ const translations = {
         hibpLabel: 'Noplūdes',
         hibpChecking: 'Pārbauda...',
         hibpFound: '⚠ Atrasta',
-        hibpSafe: 'Droša',
+        hibpSafe: '✓ Nav atrasta',
         hibpError: '⚠ Kļūda',
+
+        memTitle: 'Kā to atcerēties?',
+        memHintIntro: 'Iedomājies ainu ar šiem vārdiem:',
+        memHintEnd: 'Beigās pievieno',
+        memHintSep: 'Starp vārdiem ir simboli, un katrs vārds sākas ar lielo burtu.',
+        memHintImproved: 'Parole veidota no tava teksta, tāpēc to ir vieglāk atcerēties. Ja vēlies, to var pierakstīt un glabāt drošā vietā mājās.',
+        memHintOther: 'Šādu paroli grūti iegaumēt. To var pierakstīt un glabāt drošā vietā mājās.',
+        btnPrint: 'Drukāt paroles kartīti',
+        printTitle: 'Mana parole',
+        printWhere: 'Kur to izmantoju (piemēram, e-pasts):',
+        printPassword: 'Parole:',
+        printDate: 'Izveidota:',
+        printTip1: 'Glabā šo lapu drošā vietā mājās, nevis blakus datoram.',
+        printTip2: 'Katrai vietnei izmanto citu paroli.',
+        printTip3: 'Nekad nevienam nesaki savu paroli, arī ja zvana "no bankas".',
+        textSmaller: 'Samazināt tekstu',
+        textLarger: 'Palielināt tekstu',
 
         notificationCopied: 'Nokopēts!',
         clearBtnTitle: 'Notīrīt un rakstīt no jauna',
@@ -144,8 +163,8 @@ const translations = {
         feature2Text: 'Choose between words or symbols, whatever is easier for you to recall.',
         feature3Title: 'Fast and simple',
         feature3Text: 'One button, and your new secure password is ready to use.',
-        feature4Title: 'Maximum protection',
-        feature4Text: 'Every password can be tailored to your exact needs and security level.',
+        feature4Title: 'Breach check',
+        feature4Text: 'The tool checks whether a password appears in known data breaches without ever sending the password itself.',
 
         genTitle: 'Password Generator',
         genSubtitle: 'Create a secure password or check your existing one',
@@ -218,6 +237,8 @@ const translations = {
         explainMedium: 'Medium password. Better, but can still be improved. Try adding uppercase letters or symbols.',
         explainGood:   'Good password! An attacker would need many years to crack it.',
         explainStrong: 'Excellent! This password is very strong. Practically impossible to crack.',
+        explainBreached: 'This password has already appeared in data breaches, so attackers can guess it instantly. Please do not use it!',
+        breachTime: 'Can be guessed instantly',
 
         timeLess1sec: 'Less than a second',
         timeSec: 'seconds', timeMin: 'minutes', timeHrs: 'hours',
@@ -227,8 +248,25 @@ const translations = {
         hibpLabel: 'Breaches',
         hibpChecking: 'Checking...',
         hibpFound: '⚠ Found',
-        hibpSafe: 'Safe',
+        hibpSafe: '✓ Not found',
         hibpError: '⚠ Error',
+
+        memTitle: 'How to remember it?',
+        memHintIntro: 'Picture a scene with these words:',
+        memHintEnd: 'At the end add',
+        memHintSep: 'There are symbols between the words, and each word starts with a capital letter.',
+        memHintImproved: 'This password is based on your own text, so it is easier to remember. If you like, you can write it down and keep it in a safe place at home.',
+        memHintOther: 'This password is hard to memorise. You can write it down and keep it in a safe place at home.',
+        btnPrint: 'Print password card',
+        printTitle: 'My password',
+        printWhere: 'Where I use it (e.g. e-mail):',
+        printPassword: 'Password:',
+        printDate: 'Created:',
+        printTip1: 'Keep this page in a safe place at home, not next to the computer.',
+        printTip2: 'Use a different password for every website.',
+        printTip3: 'Never tell anyone your password, even if they call "from the bank".',
+        textSmaller: 'Smaller text',
+        textLarger: 'Larger text',
 
         notificationCopied: 'Copied!',
         clearBtnTitle: 'Clear and type again',
@@ -265,6 +303,11 @@ function updateLanguage() {
         const key = el.dataset.i18nPlaceholder;
         if (t[key]) el.placeholder = t[key];
     });
+    document.querySelectorAll('[data-i18n-title]').forEach(el => {
+        const key = el.dataset.i18nTitle;
+        if (t[key]) { el.title = t[key]; el.setAttribute('aria-label', t[key]); }
+    });
+    document.documentElement.lang = currentLang;
     if (typeof refreshStrength === 'function') refreshStrength();
 }
 
@@ -275,4 +318,4 @@ document.addEventListener('DOMContentLoaded', () => {
     loadLanguage();
 });
 
-function getCurrentTranslations() { return translations[currentLang]; }
+function getCurrentTranslations() { return translations[currentLang]; }
