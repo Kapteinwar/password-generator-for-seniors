@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="lv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Paroļu Ģenerators</title>
+
+    <script src="theme.js"></script>
+
+    <link rel="stylesheet" href="main.css">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="lapa.css">
+
+</head>
+<body>
+    <nav>
+        <a href="index.html" class="logo" aria-label="Uz sākumlapu">DrošaParole</a>
+        <div class="nav-controls">
+            <label class="theme-switch" title="Gaišs/tumšs noformējums">
+                <input type="checkbox" class="theme-toggle-input">
+                <span class="theme-switch-track"></span>
+                <span class="theme-switch-label" data-i18n="optLightTheme">Gaišs</span>
+            </label>
+            <div class="text-size" role="group">
+                <button class="text-size-btn text-size-minus" data-i18n-title="textSmaller" title="Samazināt tekstu" aria-label="Samazināt tekstu">A−</button>
+                <button class="text-size-btn text-size-plus" data-i18n-title="textLarger" title="Palielināt tekstu" aria-label="Palielināt tekstu">A+</button>
+            </div>
+            <div class="lang-switch">
+                <button class="lang-btn active" data-lang="lv">LV</button>
+                <button class="lang-btn" data-lang="en">EN</button>
+            </div>
+        </div>
+    </nav>
+
+    <main>
+        <section class="hero">
+            <div class="hero-bg-dots">
+                <div class="hero-bg-dot d1"></div>
+                <div class="hero-bg-dot d2"></div>
+                <div class="hero-bg-dot d3"></div>
+                <div class="hero-bg-dot d4"></div>
+                <div class="hero-bg-dot d5"></div>
+                <div class="hero-bg-dot d6"></div>
+            </div>
+
+            <div class="hero-content">
+                <h1 data-i18n="mainTitle"></h1>
+                <div class="hero-card">
+                    <h2 data-i18n="cardTitle"></h2>
+                    <p data-i18n="cardDescription"></p>
+                    <a href="gen.html" class="btn-cta" data-i18n="cardButton"></a>
+                </div>
+            </div>
+
+            <div class="hero-visual">
+                <div class="visual-showcase">
+                    <div class="visual-glow"></div>
+
+                    <div class="visual-particle p1"></div>
+                    <div class="visual-particle p2"></div>
+                    <div class="visual-particle p3"></div>
+                    <div class="visual-particle p4"></div>
+                    <div class="visual-particle p5"></div>
+
+                    <div class="visual-shield">
+                        <svg viewBox="0 0 100 110" width="220" height="242" fill="none">
+                            <path d="M50 4 L94 20 V54 C94 82 74 100 50 108 C26 100 6 82 6 54 V20 Z"
+                                  fill="url(#shieldGrad)" stroke="var(--primary)" stroke-width="2.5"/>
+                            <circle cx="50" cy="50" r="20" fill="var(--bg-gray)" stroke="var(--primary)" stroke-width="2.5"/>
+                            <path d="M42 50 l6 6 l12 -14" stroke="var(--primary)" stroke-width="4"
+                                  stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                            <defs>
+                                <linearGradient id="shieldGrad" x1="0" y1="0" x2="0" y2="110" gradientUnits="userSpaceOnUse">
+                                    <stop offset="0%" stop-color="#5865F2" stop-opacity="0.25"/>
+                                    <stop offset="100%" stop-color="#7B61FF" stop-opacity="0.08"/>
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="features">
+            <h2 class="features-title" data-i18n="featuresTitle">Kāpēc izvēlēties mūs?</h2>
+            <p class="features-subtitle" data-i18n="featuresSubtitle">Veidots ar domu par vienkāršību un drošību</p>
+
+            <div class="features-grid">
+                <div class="feature-card">
+                    <h3 data-i18n="feature1Title">Droša ģenerēšana</h3>
+                    <p data-i18n="feature1Text">Jūsu paroles tiek izveidotas tieši jūsu ierīcē. Mēs nekad tās nesaglabājam.</p>
+                </div>
+                <div class="feature-card">
+                    <h3 data-i18n="feature2Title">Viegli iegaumēt</h3>
+                    <p data-i18n="feature2Text">Izvēlieties starp vārdiem vai simboliem, atkarībā no tā, kā jums ērtāk atcerēties.</p>
+                </div>
+                <div class="feature-card">
+                    <h3 data-i18n="feature3Title">Ātri un vienkārši</h3>
+                    <p data-i18n="feature3Text">Viena poga, un jūsu jaunā drošā parole ir gatava lietošanai.</p>
+                </div>
+                <div class="feature-card">
+                    <h3 data-i18n="feature4Title">Maksimāla aizsardzība</h3>
+                    <p data-i18n="feature4Text">Katru paroli var pielāgot tieši jūsu vajadzībām un drošības līmenim.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="about-section" id="about">
+            <h2 data-i18n="aboutTitle"></h2>
+            <p data-i18n="aboutText"></p>
+            <p data-i18n="aboutText2"></p>
+        </section>
+    </main>
+
+    <script src="valod.js"></script>
+</body>
+</html>

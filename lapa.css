@@ -1,7 +1,3 @@
-/* ================================================================
-   lapa.css — sākumlapas (lapa.html) specifiskais stils
-   Divkolonnu hero izkārtojums: teksts+CTA pa kreisi, 3D grafika pa labi
-   ================================================================ */
 
 main {
     flex: 1;
@@ -14,7 +10,7 @@ main {
     box-sizing: border-box;
 }
 
-/* ── Hero sadaļa — divas kolonnas ── */
+/*Hero sadaļa divas kolonnas*/
 .hero {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -66,7 +62,7 @@ main {
     margin: 0;
 }
 
-/* ── CTA poga — sasaucas ar gen.html izcelto pogu ── */
+/* sākt poga  */
 .btn-cta {
     display: inline-flex;
     align-items: center;
@@ -90,14 +86,14 @@ main {
     box-shadow: 0 8px 26px rgba(88,101,242,0.45);
 }
 
-/* ── 3D grafikas rāmis — vairs nekaŗājas tukšumā ── */
+/*3D grafikas rāmis */
 .hero-visual {
     display: flex;
     align-items: center;
     justify-content: center;
 }
 
-/* ── Vizuāls vairoga elements — bez interaktivitātes, tikai skaists ── */
+/*Vizuāls vairoga elements*/
 .visual-showcase {
     position: relative;
     width: 100%;
@@ -127,7 +123,7 @@ main {
     50%      { transform: translateY(-14px); }
 }
 
-/* Peldošie punkti ap vairogu — smalka rotaļīgums bez satura */
+/* Peldošie punkti ap vairogu */
 .visual-particle {
     position: absolute;
     border-radius: 50%;
@@ -153,7 +149,7 @@ main {
     }
 }
 
-/* ── Kāpēc izvēlēties mūs — īpašību kartītes ── */
+/* Kāpēc izvēlēties mūs, īpašību kartītes*/
 .features {
     max-width: 1140px;
     width: 100%;
@@ -210,7 +206,7 @@ main {
     margin: 0;
 }
 
-/* ── Par lapu sadaļa — sašaurināta, lai atbilstu satura apjomam ── */
+/* Par lapu sadaļa  */
 .about-section {
     background: var(--bg-gray);
     border: 1px solid var(--bg-light);
@@ -220,7 +216,7 @@ main {
     width: 100%;
     box-sizing: border-box;
     text-align: center;
-    align-self: center; /* pārraksta veco style.css noteikumu, kas to virzīja pa kreisi */
+    align-self: center; 
     margin-top: 0;
 }
 
@@ -241,14 +237,14 @@ main {
     margin-bottom: 0;
 }
 
-/* ── Nav kontroles (koplietots ar gen.html) ── */
+
 .nav-controls {
     display: flex;
     align-items: center;
     gap: 16px;
 }
 
-/* ── Responsīvs ── */
+
 @media (max-width: 900px) {
     .hero {
         grid-template-columns: 1fr;
@@ -293,16 +289,10 @@ main {
     }
 }
 
-/* ── Fiksē redzamību — style.css satur vecu animācijas noteikumu,
-      kas padara h1/.about-section neredzamu, ja nav animation.js ── */
-
-
-/* ── Dekoratīvs fons — punktu režģis + krāsaini izplūduši akcenti ──
-      z-index:0 (nevis negatīvs!), lai nekad nepaslēptos zem body fona.
-      Nav satura konteineri skaidri dabū z-index:1, lai droši būtu virsū. ── */
+/* Dekoratīvs fons  */
 body {
     position: relative;
-    isolation: isolate; /* garantē paredzamu z-index uzvedību šai lapai */
+    isolation: isolate; 
 }
 
 body::before {
@@ -343,7 +333,7 @@ nav, main {
     75%       { transform: translate(-4vw, 3vh) scale(1.15); }
 }
 
-/* Otrs, mazāks akcents pie hero apakšējā labajā stūrī līdzsvaram */
+/* Otrs, mazāks akcents pie hero */
 .hero {
     position: relative;
 }
@@ -368,7 +358,7 @@ nav, main {
     50%      { transform: translate(-3vw, -4vh) scale(1.1); }
 }
 
-/* Peldoši punktiņi augšējā stūrī — tikpat aktīvi kā ap vairogu (.visual-particle) */
+/* Peldoši punktiņi augšējā stūrī */
 .hero-bg-dots {
     position: absolute;
     top: 6%;

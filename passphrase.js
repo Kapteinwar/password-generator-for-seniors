@@ -1,25 +1,6 @@
 
-// Latviešu vārdi (īsti, vienkārši, viegli iztēlojami). Garumzīmes tiek
-// noņemtas ar cleanLatvian(), lai paroli varētu ievadīt jebkurā tastatūrā.
-const LV_WORDS = [
-    "suns","kaķis","zivs","putns","lācis","vilks","lapsa","zirgs","govs","kaza",
-    "aita","zaķis","ezis","bebrs","vāvere","stārķis","pūce","zoss","pīle","gailis",
-    "vista","bite","skudra","tauriņš","gliemezis","varde","briedis","alnis","dzenis","gulbis",
-    "māja","istaba","virtuve","durvis","logs","jumts","siena","grīda","pagalms","dārzs",
-    "koks","zieds","zāle","lapa","sakne","ābols","bumbieris","ķirsis","oga","sēne",
-    "priede","bērzs","ozols","liepa","egle","kļava","roze","tulpe","magone","rudzupuķe",
-    "saule","mēness","zvaigzne","debesis","mākonis","lietus","sniegs","vējš","ledus","varavīksne",
-    "upe","ezers","jūra","kalns","mežs","pļava","lauks","akmens","smiltis","sala",
-    "maize","piens","siers","sviests","medus","zupa","pankūka","kafija","tēja","rieksts",
-    "kartupelis","burkāns","gurķis","tomāts","sīpols","kāposts","ola","ķiploks","pīrāgs","torte",
-    "galds","krēsls","gulta","skapis","lampa","spogulis","pulkstenis","grāmata","avīze","vēstule",
-    "cepure","šalle","cimds","zābaks","mētelis","jaka","kurpe","lietussargs","soma","atslēga",
-    "auto","vilciens","autobuss","laiva","kuģis","velosipēds","tramvajs","lidmašīna","ratiņi","tilts",
-    "skola","darbs","veikals","parks","tirgus","baznīca","pils","bibliotēka","stacija","osta",
-    "draugs","ģimene","mazdēls","mazmeita","kaimiņš","dziesma","deja","spēle","smiekli","laime",
-    "zils","zaļš","sarkans","dzeltens","balts","melns","pelēks","brūns","zelts","sudrabs",
-    "vasara","ziema","pavasaris","rudens","rīts","vakars","nakts","diena","svētki","dāvana"
-];
+// LV_WORDS (4096 latviešu vārdi no LLVV) tiek ielādēts no faila vardi_lv.js.
+// Garumzīmes tiek noņemtas ar cleanLatvian(), lai paroli varētu ievadīt jebkurā tastatūrā.
 
 const EN_WORDS = [
     "cloud","river","stone","light","forest","eagle","storm","brave","swift","calm",
