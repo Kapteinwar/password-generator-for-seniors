@@ -1,15 +1,8 @@
-/* ================================================================
-   main.css — globālie CSS mainīgie (krāsas, atstarpes, pārejas)
-   Šis fails JĀIELĀDĒ PIRMS style.css un parol.css visās lapās.
-
-   Atbalsta gaišo un tumšo režīmu — pārslēdz ar [data-theme] atribūtu
-   uz <html> elementa (skat. theme.js).
-   ================================================================ */
+/* Krāsas, fonti un kopīgie mainīgie */
 
 :root,
 [data-theme="dark"] {
     --primary: #5865F2;
-    --primary-hover: #4752C4;
 
     --bg-dark: hsl(206, 9%, 15%);
     --bg-darker: #1E2124;
@@ -22,25 +15,16 @@
 
     --green: #3BA55D;
     --red: #ED4245;
-    --tr: #464050;
 
     --shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
     --shadow-hover: 0 8px 20px rgba(88, 101, 242, 0.3);
 
     --transition: all 0.3s ease;
-
-    --text-xs: 0.64rem;
-    --text-sm: 0.8rem;
-    --text-md: 1rem;
-    --text-lg: 1.25rem;
-    --text-xl: 1.56rem;
 }
 
-/* ── Gaišais režīms — augsts kontrasts, atbilst senioru dizaina
-      vadlīnijām (Kurniawan & Zaphiris, 2005) ── */
+/* Gaišais režīms ar augstu kontrastu (Kurniawan un Zaphiris, 2005) */
 [data-theme="light"] {
     --primary: #4752C4;
-    --primary-hover: #3B429E;
 
     --bg-dark: #F2F3F5;
     --bg-darker: #E3E5E8;
@@ -53,21 +37,14 @@
 
     --green: #2B8A47;
     --red: #D0313D;
-    --tr: #464050;
 
     --shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
     --shadow-hover: 0 8px 20px rgba(71, 82, 196, 0.15);
 
     --transition: all 0.3s ease;
-
-    --text-xs: 0.64rem;
-    --text-sm: 0.8rem;
-    --text-md: 1rem;
-    --text-lg: 1.25rem;
-    --text-xl: 1.56rem;
 }
 
-/* ── Teksta lielums (A− / A+), izvēle saglabāta localStorage ── */
+/* Teksta lieluma līmeņi */
 [data-textsize="1"] { --zoom: 1.15; }
 [data-textsize="2"] { --zoom: 1.3; }
 

@@ -1,21 +1,8 @@
-/* ================================================================
-   vardi_lv.js: latviešu vārdu saraksts frāžu parolēm (4096 vārdi)
-
-   Avots: Latviešu literārās valodas vārdnīca (LLVV), digitalizētā versija
-   llvv_2026_1. L. Ceplītis u.c.; LU MII AI Lab un LU Latviešu valodas
-   institūts. http://hdl.handle.net/20.500.12574/149
-   Licence: Creative Commons Attribution-ShareAlike 4.0 (CC BY-SA 4.0)
-   https://creativecommons.org/licenses/by-sa/4.0/
-
-   Šis saraksts ir atvasināts darbs un tiek izplatīts ar to pašu
-   CC BY-SA 4.0 licenci. Atlase (R. Laganovskis, 2026):
-   - tikai lietvārdi, 3-9 burti, bez īpašvārdiem;
-   - bez atzīmēm "novec.", "sar.", "vienk.", nozaru terminiem u.c.;
-   - bez homogrāfiem un vārdiem ar nepiemērotu nozīmi;
-   - biežāk lietotie vārdi pēc LLVV piemēru teikumiem, papildināti ar
-     58 senioriem labi pazīstamiem lietvārdiem (piem. kaķis, saule, upe).
-   4096 vārdi = 12 biti nejaušības katram frāzes vārdam.
-   ================================================================ */
+/* Latviešu vārdu saraksts frāžu parolēm, 4096 vārdi jeb 12 biti uz katru vārdu
+   Avots ir Latviešu literārās valodas vārdnīca (LLVV), L. Ceplītis u.c., LU MII AI Lab un LU Latviešu valodas institūts
+   http://hdl.handle.net/20.500.12574/149
+   Licence CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/
+   Atlase R. Laganovskis, 2026. Bieži lietoti lietvārdi bez īpašvārdiem, terminiem un homogrāfiem */
 
 const LV_WORDS = [
     "abažūrs","abonents","abra","acumērs","acuraugs","adata","adrese","adresāts","advokāts","adāmadata",

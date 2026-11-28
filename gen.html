@@ -32,7 +32,6 @@
         </div>
     </nav>
 
-    <!-- Iestatījumu panelis -->
     <div class="drawer-overlay" id="drawerOverlay"></div>
     <aside class="drawer" id="drawer">
         <div class="drawer-header">
@@ -133,7 +132,6 @@
         </div>
     </aside>
 
-    <!-- ── Galvenais saturs ── -->
     <main>
         <h1 data-i18n="genTitle">Paroļu Ģenerētājs</h1>
         <p class="subtitle" data-i18n="genSubtitle">Izveido drošu paroli vai pārbaudi savu esošo</p>
@@ -143,7 +141,7 @@
                 class="password-input"
                 data-i18n-placeholder="inputPlaceholder">
             <span id="password" style="display:none;"></span>
-            <button class="copy-icon" id="clearbtn" title="Notīrīt un rakstīt no jauna" aria-label="Notīrīt paroli" style="display:none;">
+            <button class="copy-icon" id="clearbtn" data-i18n-title="clearBtnTitle" title="Notīrīt un rakstīt no jauna" aria-label="Notīrīt paroli" style="display:none;">
                 <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M3 6h18"></path>
                     <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
@@ -159,14 +157,12 @@
         </div>
         <p class="input-hint" data-i18n="inputHint">Ievadi vārdu vai savu esošo paroli, vai atstāj tukšu pilnīgai nejaušībai.</p>
 
-        <!-- Atcerēšanās palīgs -->
         <div class="memory-box" id="memoryBox" style="display:none;" aria-live="polite">
             <p class="memory-title" data-i18n="memTitle">Kā to atcerēties?</p>
             <p class="memory-text" id="memoryText"></p>
             <button class="btn-print" id="printBtn" data-i18n="btnPrint">Drukāt paroles kartīti</button>
         </div>
 
-        <!-- Statistikas panelis -->
         <div class="stats-panel" id="statsPanel" style="display:none;" aria-live="polite">
             <div class="stats-hero">
                 <div class="stats-hero-icon" id="statsIcon">
@@ -251,7 +247,6 @@
             </div>
         </div>
 
-        <!-- ── Darbības ── -->
         <div class="actions">
 
             <button class="btn-phrase" id="phrasebtn">
@@ -273,7 +268,6 @@
         </div>
     </main>
 
-    <!-- Drukājamā paroles kartīte (redzama tikai drukājot) -->
     <div class="print-card" id="printCard"></div>
 
     <div class="popup" id="notification" data-i18n="notificationCopied" aria-live="polite" role="status">Nokopēts!</div>

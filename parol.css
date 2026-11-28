@@ -1,39 +1,8 @@
-/* ================================================================
-   parol.css — gen.html stils
-   Discord iedvesmots, pielāgots 50+ auditorijai
-   ================================================================ */
+/* Ģeneratora lapas stils */
 
 body { overflow-x: hidden; }
 
-/* ── Navigācija ── */
-.nav-right {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-}
-
-.settings-btn {
-    background: var(--bg-gray);
-    border: 1px solid var(--bg-light);
-    border-radius: 10px;
-    width: 46px;
-    height: 46px;
-    font-size: 20px;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: all 0.25s ease;
-    color: var(--text-bright);
-}
-
-.settings-btn:hover {
-    background: var(--primary);
-    border-color: var(--primary);
-    transform: rotate(45deg);
-}
-
-/* ── Overlay ── */
+/* Navigācija */
 .drawer-overlay {
     position: fixed;
     inset: 0;
@@ -46,7 +15,7 @@ body { overflow-x: hidden; }
 }
 .drawer-overlay.open { opacity: 1; pointer-events: all; }
 
-/* ── Iestatījumu panelis ── */
+/* Iestatījumu panelis */
 .drawer {
     position: fixed;
     top: 0;
@@ -143,24 +112,6 @@ body { overflow-x: hidden; }
 }
 .drawer-input:focus { border-color: var(--primary); }
 .drawer-input::placeholder { color: var(--text); opacity: 0.5; }
-
-.btn-phrase-drawer {
-    background: rgba(88,101,242,0.15);
-    color: var(--primary);
-    border: 2px solid var(--primary);
-    border-radius: 10px;
-    padding: 12px;
-    font-size: 15px;
-    font-weight: 700;
-    cursor: pointer;
-    transition: all 0.2s ease;
-}
-.btn-phrase-drawer:hover {
-    background: var(--primary);
-    color: white;
-}
-
-/* ── Slīdnis panelī ── */
 .slider-row {
     display: flex;
     align-items: center;
@@ -204,7 +155,7 @@ body { overflow-x: hidden; }
     text-align: center;
 }
 
-/* ── Toggle slēdži ── */
+/* Slēdži */
 .toggle-row {
     display: flex;
     justify-content: space-between;
@@ -251,7 +202,7 @@ body { overflow-x: hidden; }
 .toggle-switch input:checked + .toggle-track { background: var(--primary); }
 .toggle-switch input:checked + .toggle-track::after { transform: translateX(24px); }
 
-/* ── Galvenais saturs ── */
+/* Galvenais saturs */
 main {
     flex: 1;
     display: flex;
@@ -275,8 +226,6 @@ h1 {
     background-clip: text;
     text-align: center;
 }
-
-/* Gaišajā režīmā virsrakstam jābūt tumšam, citādi tas nav redzams */
 [data-theme="light"] h1 {
     background: linear-gradient(135deg, #060607 0%, #4752C4 100%);
     -webkit-background-clip: text;
@@ -291,7 +240,7 @@ h1 {
     text-align: center;
 }
 
-/* ── Paroles lauks ── */
+/* Paroles lauks */
 .password-box {
     background: var(--bg-gray);
     border: 2px solid var(--bg-light);
@@ -354,7 +303,7 @@ h1 {
 }
 .copy-icon:hover { background: var(--primary); color: white; transform: scale(1.08); }
 
-/* ── Statistikas panelis ── */
+/* Statistikas panelis */
 .stats-panel {
     background: var(--bg-gray);
     border: 1px solid var(--bg-light);
@@ -372,8 +321,6 @@ h1 {
     from { opacity: 0; transform: translateY(10px); }
     to   { opacity: 1; transform: translateY(0); }
 }
-
-/* Galvenais stipruma rādītājs */
 .stats-hero {
     display: flex;
     align-items: center;
@@ -415,8 +362,6 @@ h1 {
     color: var(--text);
     font-weight: 500;
 }
-
-/* Stipruma josla */
 .bar-bg {
     height: 10px;
     background: var(--bg-dark);
@@ -429,8 +374,6 @@ h1 {
     border-radius: 999px;
     transition: all 0.5s cubic-bezier(0.4,0,0.2,1);
 }
-
-/* Skaidrojums */
 .stats-explain {
     font-size: 16px;
     color: var(--text);
@@ -441,8 +384,6 @@ h1 {
     border-radius: 10px;
     border-left: 3px solid var(--primary);
 }
-
-/* Statistikas režģis */
 .stats-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -459,10 +400,6 @@ h1 {
     transition: transform 0.2s ease;
 }
 .stats-item:hover { transform: translateY(-2px); }
-
-.stats-item-icon {
-    font-size: 20px;
-}
 .stats-item-label {
     font-size: 15px;
     color: var(--text);
@@ -473,8 +410,6 @@ h1 {
     font-weight: 700;
     color: var(--text-bright);
 }
-
-/* Rakstzīmju sadalījums */
 .char-breakdown {
     display: flex;
     gap: 8px;
@@ -502,76 +437,13 @@ h1 {
     opacity: 0.8;
 }
 
-/* ── Darbības pogas ── */
+/* Darbības pogas */
 .actions {
     display: flex;
     flex-direction: column;
     gap: 10px;
     width: 100%;
 }
-
-.actions-row {
-    display: flex;
-    gap: 10px;
-    width: 100%;
-}
-
-.btn-main {
-    width: 100%;
-    background: var(--primary);
-    color: white;
-    border: none;
-    border-radius: 14px;
-    padding: 20px;
-    font-size: 18px;
-    font-weight: 700;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    box-shadow: 0 4px 16px rgba(88,101,242,0.35);
-}
-.btn-main:hover {
-    background: var(--primary-hover);
-    transform: translateY(-2px);
-    box-shadow: 0 6px 22px rgba(88,101,242,0.45);
-}
-.btn-main:active { transform: translateY(0); }
-
-.btn-secondary {
-    flex: 1;
-    background: var(--bg-light);
-    color: var(--text-bright);
-    border: none;
-    border-radius: 14px;
-    padding: 16px;
-    font-size: 16px;
-    font-weight: 700;
-    cursor: pointer;
-    transition: all 0.2s ease;
-}
-.btn-secondary:hover {
-    background: var(--bg-lighter);
-    transform: translateY(-1px);
-}
-
-.btn-check {
-    flex: 1;
-    background: transparent;
-    color: var(--primary);
-    border: 2px solid var(--primary);
-    border-radius: 14px;
-    padding: 16px;
-    font-size: 16px;
-    font-weight: 700;
-    cursor: pointer;
-    transition: all 0.2s ease;
-}
-.btn-check:hover {
-    background: var(--primary);
-    color: white;
-    transform: translateY(-1px);
-}
-
-/* ── Paziņojums ── */
 .popup {
     position: fixed;
     bottom: 28px;
@@ -591,30 +463,24 @@ h1 {
 }
 .popup.show { opacity: 1; transform: translateY(0); }
 
-/* ── Fokusa pieejamība ── */
-.btn-main:focus-visible,
+/* Fokusa pieejamība */
 .btn-secondary:focus-visible,
 .btn-check:focus-visible,
 .copy-icon:focus-visible,
-.settings-btn:focus-visible,
-.drawer-close:focus-visible,
-.btn-phrase-drawer:focus-visible {
+.drawer-close:focus-visible {
     outline: 3px solid var(--primary);
     outline-offset: 3px;
 }
 .password-input:focus-visible { outline: none; }
 
-/* ── Responsīvs ── */
+/* Mazi ekrāni */
 @media (max-width: 600px) {
     main { padding: 32px 14px 30px; }
     h1 { font-size: 28px; }
     .drawer { width: 100%; }
     .stats-grid { grid-template-columns: 1fr 1fr; }
-    .btn-main { font-size: 17px; padding: 18px; }
     .popup { left: 14px; right: 14px; bottom: 18px; }
 }
-
-/* ── Ievades pamācība ── */
 .input-hint {
     font-size: 16px;
     color: var(--text);
@@ -624,7 +490,7 @@ h1 {
     line-height: 1.4;
 }
 
-/* ── Frāzes poga — GALVENAIS, IZCELTAIS piedāvājums ── */
+/* Galvenā poga frāzei */
 .btn-phrase {
     width: 100%;
     background: linear-gradient(135deg, #5865F2 0%, #7B61FF 100%);
@@ -662,12 +528,7 @@ h1 {
     margin-left: 4px;
 }
 
-/* ── Otršķirīgas pogas (random / uzlabot) — mazāk uzkrītošas ── */
-.actions-row {
-    display: flex;
-    gap: 10px;
-    width: 100%;
-}
+/* Otršķirīgās pogas */
 
 .btn-secondary {
     flex: 1;
@@ -683,11 +544,13 @@ h1 {
 }
 
 .btn-secondary:hover {
+    transform: translateY(-1px);
     background: var(--bg-light);
     color: var(--text-bright);
 }
 
 .btn-check {
+    flex: 1;
     width: 100%;
     background: transparent;
     color: var(--primary);
@@ -701,11 +564,10 @@ h1 {
 }
 
 .btn-check:hover {
+    transform: translateY(-1px);
     background: var(--primary);
     color: white;
 }
-
-/* ── Iestatījumu poga — redzama, bet neuzkrītoša ── */
 .settings-link {
     background: var(--bg-gray);
     border: 1px solid var(--bg-light);
@@ -727,7 +589,7 @@ h1 {
     transform: translateY(-1px);
 }
 
-/* ── Nejaušības skala (entropija konkrēti) ── */
+/* Nejaušības skala */
 .stats-item--wide {
     grid-column: span 1;
 }
@@ -753,8 +615,6 @@ h1 {
 .randomness-dot.filled.weak   { background: #ED4245; }
 .randomness-dot.filled.medium { background: #FAA81A; }
 .randomness-dot.filled.strong { background: #3BA55D; }
-
-/* ── Nejaušības skalas gala punkti ── */
 .randomness-row {
     display: flex;
     align-items: center;
@@ -775,7 +635,7 @@ h1 {
     flex-shrink: 0;
 }
 
-/* ── Eksperta panelis — tehnisks izskats, atšķirīgs no galvenā ── */
+/* Eksperta panelis */
 .expert-panel {
     background: var(--bg-darker);
     border: 1px solid var(--bg-light);
@@ -894,7 +754,7 @@ h1 {
     color: var(--text);
     opacity: 0.4;
 }
-/* ── Atcerēšanās palīgs ── */
+/* Atcerēšanās palīgs */
 .memory-box {
     width: 100%;
     box-sizing: border-box;
@@ -956,7 +816,7 @@ h1 {
     outline-offset: 3px;
 }
 
-/* ── Drukājamā kartīte: ekrānā paslēpta ── */
+/* Drukājamā kartīte, ekrānā paslēpta */
 .print-card { display: none; }
 
 @media print {

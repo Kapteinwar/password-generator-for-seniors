@@ -1,20 +1,19 @@
+const $ = id => document.getElementById(id);
 
-const passwordEl    = document.getElementById('password');
-const userInput     = document.getElementById('userInput');
-const improveBtn    = document.getElementById('improvebtn');
-const checkBtn      = document.getElementById('checkbtn');
-const copyBtn       = document.getElementById('copybtn');
-const clearBtn      = document.getElementById('clearbtn');
-const lengthEl      = document.getElementById('length');
-const lengthDisplay = document.getElementById('lengthDisplay');
-const bar           = document.getElementById('bar');
-const notification  = document.getElementById('notification');
-const statsPanel    = document.getElementById('statsPanel');
+const passwordEl   = $('password');
+const userInput    = $('userInput');
+const lengthEl     = $('length');
+const statsPanel   = $('statsPanel');
+const copyBtn      = $('copybtn');
+const clearBtn     = $('clearbtn');
+const bar          = $('bar');
 
-// Izseko kā parole tika iegūta 
+const RED = '#ED4245', ORANGE = '#FAA81A', GREEN = '#3BA55D';
+
+// Kā parole iegūta (random, phrase, improved vai checked)
 let lastGenMode = 'random';
 
-// true = frāzēm stiprumu rēķina pēc vārdu skaita (godīgāk, bet frāzes izskatās vājākas)
+// Ja true, frāzes stiprumu rēķina pēc vārdu skaita
 const USE_WORD_ENTROPY = false;
 
 function secureRandom(max) {
@@ -31,163 +30,119 @@ function fisherYatesShuffle(arr) {
     return arr;
 }
 
-// Droši aprēķini garām parolēm 
-function calcEntropySafe(R, length) {
-    if (R <= 0 || length <= 0) return 0;
-    return length * Math.log2(R); 
-}
-
-function calcLog10CombinationsSafe(R, length) {
-    if (R <= 0 || length <= 0) return 0;
-    return length * Math.log10(R);
-}
-
-function formatCombinationsFromLog10(log10Value) {
-    if (log10Value <= 0) return '1';
-    const exponent = Math.floor(log10Value);
-    const mantissa = Math.pow(10, log10Value - exponent); 
-    return `${mantissa.toFixed(3)}e+${exponent}`;
-}
+const OPT_DEFAULTS = {
+    useUpper: true, useLower: true, useNumbers: true, useSymbols: true,
+    noAmbiguous: false, autoCheck: true, showStats: true, forceSimple: false, expertMode: false
+};
 
 function getOpts() {
-    return {
-        useUpper:    document.getElementById('useUpper')?.checked    ?? true,
-        useLower:    document.getElementById('useLower')?.checked    ?? true,
-        useNumbers:  document.getElementById('useNumbers')?.checked  ?? true,
-        useSymbols:  document.getElementById('useSymbols')?.checked  ?? true,
-        noAmbiguous: document.getElementById('noAmbiguous')?.checked  ?? false,
-        autoCheck:   document.getElementById('autoCheck')?.checked   ?? true,
-        showStats:   document.getElementById('showStats')?.checked   ?? true,
-        forceSimple: document.getElementById('forceSimple')?.checked ?? false,
-        expertMode:  document.getElementById('expertMode')?.checked  ?? false,
-    };
+    const opts = {};
+    for (const [id, def] of Object.entries(OPT_DEFAULTS)) opts[id] = $(id)?.checked ?? def;
+    return opts;
 }
 
 // Paroles ģenerēšana
 const CHARS = {
-    upper:   'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
-    lower:   'abcdefghijklmnopqrstuvwxyz',
-    numbers: '0123456789',
-    symbols: '!@#$%^&*_+-='
+    useUpper:   'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
+    useLower:   'abcdefghijklmnopqrstuvwxyz',
+    useNumbers: '0123456789',
+    useSymbols: '!@#$%^&*_+-='
 };
 
 const AMBIGUOUS_CHARS = '1lI0O';
 
-function removeAmbiguous(str) {
-    return str.split('').filter(c => !AMBIGUOUS_CHARS.includes(c)).join('');
-}
-
 function generatePassword() {
     const opts   = getOpts();
     const length = +lengthEl.value;
+    const filt   = s => opts.noAmbiguous ? [...s].filter(c => !AMBIGUOUS_CHARS.includes(c)).join('') : s;
 
-    const filt = s => opts.noAmbiguous ? removeAmbiguous(s) : s;
+    let pool = '', pwd = '';
+    for (const [opt, chars] of Object.entries(CHARS)) {
+        if (!opts[opt]) continue;
+        const c = filt(chars);
+        pool += c;
+        pwd  += c[secureRandom(c.length)];
+    }
+    if (!pool) pool = filt(CHARS.useLower);
 
-    let pool = '';
-    let guaranteed = '';
-
-    if (opts.useUpper)   { const c = filt(CHARS.upper);   pool += c; guaranteed += c[secureRandom(c.length)]; }
-    if (opts.useLower)   { const c = filt(CHARS.lower);   pool += c; guaranteed += c[secureRandom(c.length)]; }
-    if (opts.useNumbers) { const c = filt(CHARS.numbers); pool += c; guaranteed += c[secureRandom(c.length)]; }
-    if (opts.useSymbols) { const c = filt(CHARS.symbols); pool += c; guaranteed += c[secureRandom(c.length)]; }
-
-    if (!pool) pool = filt(CHARS.lower);
-
-    let pwd = guaranteed;
     while (pwd.length < length) pwd += pool[secureRandom(pool.length)];
-
-    return fisherYatesShuffle(pwd.split('')).join('').substring(0, length);
+    return fisherYatesShuffle([...pwd]).join('').substring(0, length);
 }
 
-// Teksta uzlabošana
-// Lietotāja teksts paliek atpazīstams: netiek nogriezts un netiek aizstāti burti
-// (NIST norāda, ka aizstāšana "a" -> "@" ir paredzama). Ja teksts ir par īsu,
-// tiek pievienoti viegli atcerami vārdi, nevis nejaušas rakstzīmes.
+// Teksta uzlabošana. Lietotāja teksts paliek atpazīstams, un, ja tas ir par īsu,
+// tiek pievienoti viegli atcerami vārdi (NIST norāda, ka burtu aizstāšana ir paredzama)
 function improveUserPassword(text) {
     if (!text || !text.trim()) return null;
     const opts = getOpts();
-    const lang = typeof currentLang !== 'undefined' ? currentLang : 'lv';
 
     let base = cleanLatvian(text.trim().replace(/\s+/g, ''));
-    if (opts.useUpper && base.length > 0) base = base[0].toUpperCase() + base.slice(1);
+    if (opts.useUpper) base = base[0].toUpperCase() + base.slice(1);
 
     const parts = [base];
-    const suffixLen = (opts.useNumbers ? 2 : 0) + (opts.useSymbols ? 1 : 0);
-    const curLen = () => parts.join('').length + (opts.useSymbols ? parts.length - 1 : 0) + suffixLen;
-    const pool = getWordPool(lang);
-
-    while (curLen() < +lengthEl.value && parts.length < 5) {
+    const pool  = getWordPool(currentLang);
+    while (phraseLength(parts, opts) < +lengthEl.value && parts.length < 5) {
         parts.push(capitalize(randomFrom(pool)));
     }
-
-    let imp = '';
-    parts.forEach((p, i) => {
-        imp += p;
-        if (opts.useSymbols && i < parts.length - 1) imp += randomFrom(FRASE_SYMBOLS);
-    });
-    if (opts.useNumbers) imp += String(secureRandom(90) + 10);
-    if (opts.useSymbols) imp += randomFrom(END_SYMBOLS);
-    return imp;
+    return joinPhrase(parts, opts).phrase;
 }
 
-// Parādīt paroli
-function showPassword(pwd) {
-    userInput.style.display = 'none';
-    passwordEl.style.display = 'block';
-    passwordEl.textContent = pwd;
-    if (clearBtn) clearBtn.style.display = 'flex';
-
+// Paroles attēlošana un analīze
+function analyse(pwd) {
     const opts = getOpts();
-    if (opts.showStats) {
-        statsPanel.style.display = 'flex';
-        updateStats(pwd);
-    } else {
-        statsPanel.style.display = 'none';
-    }
-
+    statsPanel.style.display = opts.showStats ? 'flex' : 'none';
+    if (opts.showStats) updateStats(pwd);
     updateExpertPanel(pwd, opts.expertMode);
     renderMemoryBox(pwd);
+    return opts;
+}
 
-    if (opts.autoCheck) checkHIBP(pwd);
+function showPassword(pwd) {
+    userInput.style.display  = 'none';
+    passwordEl.style.display = 'block';
+    passwordEl.textContent   = pwd;
+    clearBtn.style.display   = 'flex';
+    if (analyse(pwd).autoCheck) checkHIBP(pwd);
 }
 
 function hidePassword() {
     passwordEl.style.display = 'none';
-    userInput.style.display = 'block';
+    userInput.style.display  = 'block';
     userInput.value = '';
     userInput.focus();
-    statsPanel.style.display = 'none';
-    if (clearBtn) clearBtn.style.display = 'none';
-    const expertPanel = document.getElementById('expertPanel');
-    if (expertPanel) expertPanel.style.display = 'none';
-    const memoryBox = document.getElementById('memoryBox');
-    if (memoryBox) memoryBox.style.display = 'none';
+    for (const el of [statsPanel, clearBtn, $('expertPanel'), $('memoryBox')]) el.style.display = 'none';
 }
 
-// Atcerēšanās palīgs
-// Frāzei parāda vārdus ar garumzīmēm, lai senioram būtu vieglāk iztēloties ainu.
-// Ray et al. (2021): seniori paroles bieži pieraksta, tāpēc ir arī drukājama kartīte.
+function getCurrentPasswordText() {
+    return passwordEl.style.display !== 'none' && passwordEl.textContent || null;
+}
+
+function refreshStrength() {
+    const pwd = getCurrentPasswordText();
+    if (pwd) analyse(pwd);
+}
+
+// Atcerēšanās palīgs un drukājamā kartīte (Ray et al., 2021)
 function escapeHTML(str) {
     return str.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 
+// Frāzes vārdi un beigu daļa. Ekrānā vārdi treknrakstā, kartītē parasti
+function phraseHint(t, wrap, dot) {
+    const { words, digits, endSym } = lastPhraseInfo;
+    const end = digits + endSym;
+    return `${t.memHintIntro} ${words.map(w => wrap(escapeHTML(w))).join(', ')}${dot}` +
+        (end ? ` ${t.memHintEnd} ${wrap(escapeHTML(end))}` : '');
+}
+
 function renderMemoryBox(pwd) {
-    const box  = document.getElementById('memoryBox');
-    const text = document.getElementById('memoryText');
-    if (!box || !text) return;
+    const box = $('memoryBox'), text = $('memoryText');
     const t = getCurrentTranslations();
 
-    if (lastGenMode === 'phrase' && typeof lastPhraseInfo !== 'undefined' && lastPhraseInfo) {
-        const words = lastPhraseInfo.words.map(w => `<strong>${escapeHTML(w)}</strong>`).join(', ');
-        let end = '';
-        if (lastPhraseInfo.digits || lastPhraseInfo.endSym) {
-            end = ` ${t.memHintEnd} <strong>${escapeHTML(lastPhraseInfo.digits + lastPhraseInfo.endSym)}</strong>`;
-        }
-        text.innerHTML = `${t.memHintIntro} ${words}.${end}<br><span class="memory-sub">${t.memHintSep}</span>`;
-    } else if (lastGenMode === 'improved') {
-        text.textContent = t.memHintImproved;
+    if (lastGenMode === 'phrase' && lastPhraseInfo) {
+        text.innerHTML = phraseHint(t, s => `<strong>${s}</strong>`, '.') +
+            `<br><span class="memory-sub">${t.memHintSep}</span>`;
     } else {
-        text.textContent = t.memHintOther;
+        text.textContent = lastGenMode === 'improved' ? t.memHintImproved : t.memHintOther;
     }
     box.style.display = 'flex';
 }
@@ -196,16 +151,10 @@ function printPasswordCard() {
     const pwd = getCurrentPasswordText();
     if (!pwd) return;
     const t = getCurrentTranslations();
-    const card = document.getElementById('printCard');
     const today = new Date().toLocaleDateString(currentLang === 'en' ? 'en-GB' : 'lv-LV');
+    const hint  = lastGenMode === 'phrase' && lastPhraseInfo ? `<p class="pc-hint">${phraseHint(t, s => s, '')}</p>` : '';
 
-    let hint = '';
-    if (lastGenMode === 'phrase' && lastPhraseInfo) {
-        hint = `<p class="pc-hint">${t.memHintIntro} ${lastPhraseInfo.words.map(escapeHTML).join(', ')}` +
-               (lastPhraseInfo.digits || lastPhraseInfo.endSym ? ` ${t.memHintEnd} ${escapeHTML(lastPhraseInfo.digits + lastPhraseInfo.endSym)}` : '') + '</p>';
-    }
-
-    card.innerHTML = `
+    $('printCard').innerHTML = `
         <h2>${t.printTitle}</h2>
         <p class="pc-label">${t.printWhere}</p>
         <div class="pc-line"></div>
@@ -213,222 +162,168 @@ function printPasswordCard() {
         <div class="pc-password">${escapeHTML(pwd)}</div>
         ${hint}
         <p class="pc-label">${t.printDate} ${today}</p>
-        <ul class="pc-tips">
-            <li>${t.printTip1}</li>
-            <li>${t.printTip2}</li>
-            <li>${t.printTip3}</li>
-        </ul>`;
+        <ul class="pc-tips"><li>${t.printTip1}</li><li>${t.printTip2}</li><li>${t.printTip3}</li></ul>`;
     window.print();
 }
 
-// Statistikas panelis
+// Statistika. Rakstzīmju kopas lielums R un entropija E = L × log2(R)
+const CHAR_TYPES = [
+    { re: /[a-z]/g,         size: 26, key: 'charLower',   color: '#5865F2' },
+    { re: /[A-Z]/g,         size: 26, key: 'charUpper',   color: GREEN },
+    { re: /[0-9]/g,         size: 10, key: 'charNumbers', color: ORANGE },
+    { re: /[^A-Za-z0-9]/g,  size: 32, key: 'charSymbols', color: RED },
+];
+
+function charCounts(pwd) {
+    return CHAR_TYPES.map(c => (pwd.match(c.re) || []).length);
+}
+
+function poolSize(pwd) {
+    return charCounts(pwd).reduce((R, n, i) => R + (n ? CHAR_TYPES[i].size : 0), 0);
+}
+
+function calcEntropy(R, length) {
+    return R > 0 && length > 0 ? length * Math.log2(R) : 0;
+}
+
+// Robežas pēc entropijas bitiem, lai vērtējums sakrīt ar uzlaušanas laiku
+const STRENGTH = [
+    { max: 40,       key: 'Weak',   color: RED,    pct: '20%'  },
+    { max: 60,       key: 'Medium', color: ORANGE, pct: '50%'  },
+    { max: 80,       key: 'Good',   color: GREEN,  pct: '75%'  },
+    { max: Infinity, key: 'Strong', color: GREEN,  pct: '100%' },
+];
+
+const MEMORY = {
+    phrase:   ['memEasy',    GREEN],
+    improved: ['memMedium',  ORANGE],
+    checked:  ['memUnknown', 'var(--text)'],
+    random:   ['memHard',    RED],
+};
+
+function setText(id, text, color) {
+    const el = $(id);
+    el.textContent = text;
+    if (color) el.style.color = color;
+}
+
+function setStrength(label, color, time, timeColor, explain, width) {
+    $('statsIcon').style.color = color;
+    setText('statsStrengthVal', label, color);
+    setText('statsTimeVal', time, timeColor);
+    setText('statsExplain', explain);
+    bar.style.width = width;
+    bar.style.backgroundColor = color;
+}
+
 function updateStats(pwd) {
     const t = getCurrentTranslations();
+    const counts = charCounts(pwd);
+    let entropy = calcEntropy(poolSize(pwd) || 26, pwd.length);
 
-    // Rakstzīmju kopas lielums R un entropija E = L * log2(R)
-    let R = 0;
-    if (/[a-z]/.test(pwd)) R += 26;
-    if (/[A-Z]/.test(pwd)) R += 26;
-    if (/[0-9]/.test(pwd)) R += 10;
-    if (/[^A-Za-z0-9]/.test(pwd)) R += 32;
-    let entropy = calcEntropySafe(R || 26, pwd.length);
-
-    // Frāzei uzbrucējs min vārdus, nevis atsevišķas rakstzīmes,
-    // tāpēc izmanto vārdu entropiju (aprēķināta passphrase.js)
     if (USE_WORD_ENTROPY && lastGenMode === 'phrase' && typeof lastPhraseEntropy === 'number') {
         entropy = Math.min(entropy, lastPhraseEntropy);
     }
 
     // Uzlaušanas laiks pie 10 miljardiem minējumu sekundē
-    const secs    = Math.pow(2, entropy) / 10_000_000_000;
-    const timeStr = formatTime(secs, t);
+    const secs = Math.pow(2, entropy) / 1e10;
+    const s = STRENGTH.find(x => entropy < x.max);
+    setStrength(t['strength' + s.key], s.color, `⏱ ${formatTime(secs, t)}`,
+        secs < 3600 ? RED : secs < 31536000 ? ORANGE : GREEN, t['explain' + s.key], s.pct);
 
-    // Stipruma vērtējums balstīts uz to pašu entropiju, tāpēc tas
-    // vienmēr sakrīt ar parādīto uzlaušanas laiku
-    let label, color, pct, explain;
-    if (entropy < 40) {
-        label = t.strengthWeak;   color = '#ED4245'; pct = '20%';  explain = t.explainWeak;
-    } else if (entropy < 60) {
-        label = t.strengthMedium; color = '#FAA81A'; pct = '50%';  explain = t.explainMedium;
-    } else if (entropy < 80) {
-        label = t.strengthGood;   color = '#3BA55D'; pct = '75%';  explain = t.explainGood;
-    } else {
-        label = t.strengthStrong; color = '#3BA55D'; pct = '100%'; explain = t.explainStrong;
-    }
+    $('statsLen').textContent = `${pwd.length} ${t.charsUnit}`;
+    const [memKey, memColor] = MEMORY[lastGenMode];
+    setText('statsMemory', t[memKey], memColor);
 
-    // Rakstzīmju skaits pēc veida
-    const nLower   = (pwd.match(/[a-z]/g) || []).length;
-    const nUpper   = (pwd.match(/[A-Z]/g) || []).length;
-    const nNums    = (pwd.match(/[0-9]/g) || []).length;
-    const nSymbols = (pwd.match(/[^A-Za-z0-9]/g) || []).length;
-    const types    = [nLower, nUpper, nNums, nSymbols].filter(n => n > 0).length;
-
-    // Atjaunina DOM
-    document.getElementById('statsIcon').style.color        = color;
-    document.getElementById('statsStrengthVal').textContent = label;
-    document.getElementById('statsStrengthVal').style.color = color;
-    document.getElementById('statsTimeVal').textContent    = `⏱ ${timeStr}`;
-    document.getElementById('statsTimeVal').style.color    = secs < 3600 ? '#ED4245' : secs < 31536000 ? '#FAA81A' : '#3BA55D';
-    document.getElementById('statsExplain').textContent    = explain || '';
-    document.getElementById('statsLen').textContent        = pwd.length + ' ' + (t.charsUnit || 'zīmes');
-    // Viegli atcerēties iestatijumi
-    const memEl = document.getElementById('statsMemory');
-    if (memEl) {
-        let memLabel, memColor;
-        if (lastGenMode === 'phrase') {
-            memLabel = t.memEasy || 'Viegli'; memColor = '#3BA55D';
-        } else if (lastGenMode === 'improved') {
-            memLabel = t.memMedium || 'Vidēji'; memColor = '#FAA81A';
-        } else if (lastGenMode === 'checked') {
-            memLabel = t.memUnknown || 'Grūti pateikt'; memColor = 'var(--text)';
-        } else {
-            memLabel = t.memHard || 'Grūti'; memColor = '#ED4245';
-        }
-        memEl.textContent = memLabel;
-        memEl.style.color = memColor;
-    }
-
-    // Nejaušības līmenis 
-    const scaleEl = document.getElementById('randomScale');
-    if (scaleEl) {
-        const dots = scaleEl.querySelectorAll('.randomness-dot');
-        const filledCount = Math.min(5, Math.max(1, Math.round(entropy / 20)));
-        const tone = entropy < 40 ? 'weak' : entropy < 70 ? 'medium' : 'strong';
-        dots.forEach((dot, i) => {
-            dot.className = 'randomness-dot';
-            if (i < filledCount) dot.classList.add('filled', tone);
-        });
-    }
-
-    bar.style.width           = pct;
-    bar.style.backgroundColor = color;
-
-    // Rakstzīmju sadalījums
-    const breakdown = document.getElementById('charBreakdown');
-    breakdown.innerHTML = '';
-    const pills = [
-        { label: t.charLower   || 'a–z', count: nLower,   color: '#5865F2' },
-        { label: t.charUpper   || 'A–Z', count: nUpper,   color: '#3BA55D' },
-        { label: t.charNumbers || '0–9', count: nNums,    color: '#FAA81A' },
-        { label: t.charSymbols || '!@#', count: nSymbols, color: '#ED4245' },
-    ].filter(p => p.count > 0);
-
-    pills.forEach(p => {
-        const pill = document.createElement('div');
-        pill.className = 'char-pill';
-        pill.innerHTML = `
-            <span class="char-pill-dot" style="background:${p.color}"></span>
-            <span>${p.label}</span>
-            <span class="char-pill-count">${p.count}</span>
-        `;
-        breakdown.appendChild(pill);
+    const filled = Math.min(5, Math.max(1, Math.round(entropy / 20)));
+    const tone   = entropy < 40 ? 'weak' : entropy < 70 ? 'medium' : 'strong';
+    $('randomScale').querySelectorAll('.randomness-dot').forEach((dot, i) => {
+        dot.className = 'randomness-dot' + (i < filled ? ` filled ${tone}` : '');
     });
 
-    // Ja parole jau atrasta noplūdēs, tā vienmēr ir vāja
+    $('charBreakdown').innerHTML = CHAR_TYPES.map((c, i) => counts[i] ? `<div class="char-pill">
+            <span class="char-pill-dot" style="background:${c.color}"></span>
+            <span>${t[c.key]}</span>
+            <span class="char-pill-count">${counts[i]}</span>
+        </div>` : '').join('');
+
     applyBreachOverride(pwd);
 }
 
-// Noplūdēs atrasta parole: vērtējums vienmēr "Vāja", neatkarīgi no garuma
+// Noplūdēs atrasta parole vienmēr ir vāja, neatkarīgi no garuma
 let lastBreach = { pwd: null, count: 0 };
 
 function applyBreachOverride(pwd) {
     if (lastBreach.pwd !== pwd || lastBreach.count <= 0) return;
     const t = getCurrentTranslations();
-    const red = '#ED4245';
-    document.getElementById('statsIcon').style.color        = red;
-    document.getElementById('statsStrengthVal').textContent = t.strengthWeak;
-    document.getElementById('statsStrengthVal').style.color = red;
-    document.getElementById('statsTimeVal').textContent     = t.breachTime || 'Var uzminēt uzreiz';
-    document.getElementById('statsTimeVal').style.color     = red;
-    document.getElementById('statsExplain').textContent     = t.explainBreached;
-    bar.style.width = '10%';
-    bar.style.backgroundColor = red;
+    setStrength(t.strengthWeak, RED, t.breachTime, RED, t.explainBreached, '10%');
 }
+
+const TIME_UNITS = [
+    [60,         1,          'timeSec',  ''],
+    [3600,       60,         'timeMin',  ''],
+    [86400,      3600,       'timeHrs',  ''],
+    [31536000,   86400,      'timeDays', ''],
+    [3153600000, 31536000,   'timeYrs',  ' ✓'],
+    [3.15e13,    3153600000, 'timeCent', ' ✓'],
+    [3.15e16,    3.15e13,    'timeMil',  ' ✓'],
+];
 
 function formatTime(s, t) {
-    if (s < 1)          return `< 1 ${t.timeSec || 'sekunde'}`;
-    if (s < 60)         return `~${Math.round(s)} ${t.timeSec || 'sekundes'}`;
-    if (s < 3600)       return `~${Math.round(s/60)} ${t.timeMin || 'minūtes'}`;
-    if (s < 86400)      return `~${Math.round(s/3600)} ${t.timeHrs || 'stundas'}`;
-    if (s < 31536000)   return `~${Math.round(s/86400)} ${t.timeDays || 'dienas'}`;
-    if (s < 3153600000) return `~${Math.round(s/31536000)} ${t.timeYrs || 'gadi'} ✓`;
-    if (s < 3.15e13)    return `~${Math.round(s/3153600000)} ${t.timeCent || 'gadsimti'} ✓`;
-    if (s < 3.15e16)    return `~${Math.round(s/3.15e13)} ${t.timeMil || 'miljoni gadu'} ✓`;
-    return t.timeTril || 'Vairāk nekā triljoni gadu ✓✓';
+    if (s < 1) return `< 1 ${t.timeSec}`;
+    const u = TIME_UNITS.find(([max]) => s < max);
+    return u ? `~${Math.round(s / u[1])} ${t[u[2]]}${u[3]}` : t.timeTril;
 }
 
-//Eksperta panelis tehniskās detaļas
+async function sha1Hex(text) {
+    const buf = await crypto.subtle.digest('SHA-1', new TextEncoder().encode(text));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('').toUpperCase();
+}
+
+// Eksperta panelis
 async function updateExpertPanel(pwd, isEnabled) {
-    const panel = document.getElementById('expertPanel');
-    if (!panel) return;
+    const panel = $('expertPanel');
+    panel.style.display = isEnabled ? 'flex' : 'none';
+    if (!isEnabled) return;
 
-    if (!isEnabled) {
-        panel.style.display = 'none';
-        return;
-    }
-
-    panel.style.display = 'flex';
     const t = getCurrentTranslations();
+    const R = poolSize(pwd);
+    const entropy = calcEntropy(R, pwd.length);
+    const log10 = R > 0 && pwd.length > 0 ? pwd.length * Math.log10(R) : 0;
+    const exp = Math.floor(log10);
 
-    let R = 0;
-    if (/[a-z]/.test(pwd)) R += 26;
-    if (/[A-Z]/.test(pwd)) R += 26;
-    if (/[0-9]/.test(pwd)) R += 10;
-    if (/[^A-Za-z0-9]/.test(pwd)) R += 32;
+    $('expEntropy').textContent = entropy.toFixed(2) + ' bitu';
+    $('expPoolSize').textContent = `${R} ${t.expCharsUnit}`;
+    $('expCombinations').textContent = log10 <= 0 ? '1' : `${Math.pow(10, log10 - exp).toFixed(3)}e+${exp}`;
 
-    // Droši aprēķins
-    const entropy = calcEntropySafe(R, pwd.length);
-    const log10Combinations = calcLog10CombinationsSafe(R, pwd.length);
+    const speeds = [['expSpeedOnline', 10], ['expSpeedOffline', 1e10], ['expSpeedCluster', 1e12]];
+    $('expSpeedList').innerHTML = speeds.map(([key, rate]) => {
+        const l = log10 - Math.log10(rate);
+        const seconds = l < 250 ? Math.pow(10, l) : Infinity;
+        return `<div class="expert-speed-row"><span class="expert-speed-label">${t[key]}</span><span class="expert-speed-val">${formatTime(seconds, t)}</span></div>`;
+    }).join('');
 
-    // Precīza entropija un kombinācijas
-    document.getElementById('expEntropy').textContent = entropy.toFixed(2) + ' bitu';
-    document.getElementById('expPoolSize').textContent = R + ' ' + (t.expCharsUnit || 'iespējamās rakstzīmes');
-    document.getElementById('expCombinations').textContent = formatCombinationsFromLog10(log10Combinations);
-
-    // Uzlaušanas laiks pie dažādiem ātrumiem
-    const speeds = [
-        { label: t.expSpeedOnline  || 'Tiešsaistes uzbrukums (~10/sek)',       rate: 10 },
-        { label: t.expSpeedOffline || 'Bezsaistes GPU (~10 mljrd/sek)',        rate: 10_000_000_000 },
-        { label: t.expSpeedCluster || 'Superdatoru klasteris (~1 trilj/sek)',  rate: 1_000_000_000_000 },
-    ];
-
-    const speedList = document.getElementById('expSpeedList');
-    speedList.innerHTML = '';
-    speeds.forEach(s => {
-        const log10Seconds = log10Combinations - Math.log10(s.rate);
-        const seconds = log10Seconds < 250 ? Math.pow(10, log10Seconds) : Infinity;
-        const row = document.createElement('div');
-        row.className = 'expert-speed-row';
-        row.innerHTML = `<span class="expert-speed-label">${s.label}</span><span class="expert-speed-val">${formatTime(seconds, t)}</span>`;
-        speedList.appendChild(row);
-    });
-
-    // SHA-1 jaucējkods — lokāli aprēķināts
     try {
-        const buf = await crypto.subtle.digest('SHA-1', new TextEncoder().encode(pwd));
-        const hex = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('').toUpperCase();
-        document.getElementById('expHash').textContent = hex;
-        document.getElementById('expHashPrefix').textContent = hex.substring(0, 5);
-        document.getElementById('expHashSuffix').textContent = hex.substring(5);
+        const hex = await sha1Hex(pwd);
+        $('expHash').textContent = hex;
+        $('expHashPrefix').textContent = hex.slice(0, 5);
+        $('expHashSuffix').textContent = hex.slice(5);
     } catch {
-        document.getElementById('expHash').textContent = 'Nav pieejams';
+        $('expHash').textContent = 'Nav pieejams';
     }
 }
 
-// HIBP pārbaude
+// Noplūžu pārbaude ar k anonimitāti (Have I Been Pwned)
 function debounce(fn, delay) {
     let timer = null;
-    return function (...args) {
+    return (...args) => {
         clearTimeout(timer);
-        timer = setTimeout(() => fn.apply(this, args), delay);
+        timer = setTimeout(() => fn(...args), delay);
     };
 }
 
 async function checkHIBPRaw(pwd) {
-    const hibpEl = document.getElementById('hibpText');
-    const hibpItem = document.getElementById('hibpItem');
-    if (!hibpEl) return;
-
+    const hibpEl = $('hibpText');
     const t = getCurrentTranslations();
     hibpEl.textContent = '...';
     hibpEl.style.color = 'var(--text)';
@@ -450,126 +345,75 @@ async function checkHIBPRaw(pwd) {
         }
 
         lastBreach = { pwd, count: found };
-        if (found > 0) {
-            applyBreachOverride(pwd);
-            hibpEl.textContent = `${t.hibpFound || '⚠ Atrasta'} (${found.toLocaleString()}×)`;
-            hibpEl.style.color = '#ED4245';
-        } else {
-            hibpEl.textContent = t.hibpSafe || '✓ Droša';
-            hibpEl.style.color = '#3BA55D';
-        }
+        if (found > 0) applyBreachOverride(pwd);
+        hibpEl.textContent = found > 0 ? `${t.hibpFound} (${found.toLocaleString()}×)` : t.hibpSafe;
+        hibpEl.style.color = found > 0 ? RED : GREEN;
     } catch {
-        hibpEl.textContent = t.hibpError || '⚠ Kļūda';
-        hibpEl.style.color = '#FAA81A';
+        hibpEl.textContent = t.hibpError;
+        hibpEl.style.color = ORANGE;
     }
 }
 
 const checkHIBP = debounce(checkHIBPRaw, 400);
 
 // Kopēšana
+const CHECK_ICON = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+
 function copyPassword() {
-    const pwd = passwordEl.textContent;
-    if (!pwd || passwordEl.style.display === 'none') return;
+    const pwd = getCurrentPasswordText();
+    if (!pwd) return;
     navigator.clipboard.writeText(pwd).then(() => {
-        notification.classList.add('show');
-        setTimeout(() => notification.classList.remove('show'), 2000);
+        const note = $('notification');
         const originalHTML = copyBtn.innerHTML;
-        copyBtn.innerHTML = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
-        copyBtn.style.color = '#3BA55D';
+        note.classList.add('show');
+        copyBtn.innerHTML = CHECK_ICON;
+        copyBtn.style.color = GREEN;
         setTimeout(() => {
+            note.classList.remove('show');
             copyBtn.innerHTML = originalHTML;
             copyBtn.style.color = '';
         }, 2000);
     }).catch(() => alert(getCurrentTranslations().alertCopyFail));
 }
 
-// Atgriež pašreiz redzamo ievadīto paroli, vai null, ja nav nekā
-function getCurrentPasswordText() {
-    if (passwordEl.style.display !== 'none' && passwordEl.textContent) {
-        return passwordEl.textContent;
-    }
-    return null;
+// Iestatījumu panelis
+function setDrawer(open) {
+    $('drawer').classList.toggle('open', open);
+    $('drawerOverlay').classList.toggle('open', open);
+    $('settingsBtn').setAttribute('aria-expanded', String(open));
 }
 
-// Pārzīmes statistika
-function refreshStrength() {
-    const pwd = getCurrentPasswordText();
-    if (!pwd) return;
-
-    const opts = getOpts();
-    if (opts.showStats) {
-        statsPanel.style.display = 'flex';
-        updateStats(pwd);
-    } else {
-        statsPanel.style.display = 'none';
-    }
-
-    if (typeof updateExpertPanel === 'function') {
-        updateExpertPanel(pwd, opts.expertMode);
-    }
-    renderMemoryBox(pwd);
-}
-
-// Sānu panelis 
-const drawer        = document.getElementById('drawer');
-const overlay       = document.getElementById('drawerOverlay');
-const settingsBtn   = document.getElementById('settingsBtn');
-const drawerClose   = document.getElementById('drawerClose');
-
-function openDrawer() {
-    drawer.classList.add('open');
-    overlay.classList.add('open');
-    settingsBtn?.setAttribute('aria-expanded', 'true');
-}
-
-function closeDrawer() {
-    drawer.classList.remove('open');
-    overlay.classList.remove('open');
-    settingsBtn?.setAttribute('aria-expanded', 'false');
-}
-
-settingsBtn.addEventListener('click', openDrawer);
-drawerClose.addEventListener('click', closeDrawer);
-overlay.addEventListener('click', closeDrawer);
-
-// Slīdnis 
-lengthEl.addEventListener('input', () => {
-    lengthDisplay.textContent = lengthEl.value;
-});
+$('settingsBtn').addEventListener('click', () => setDrawer(true));
+$('drawerClose').addEventListener('click', () => setDrawer(false));
+$('drawerOverlay').addEventListener('click', () => setDrawer(false));
+lengthEl.addEventListener('input', () => { $('lengthDisplay').textContent = lengthEl.value; });
 
 // Pogas
-improveBtn.addEventListener('click', () => {
+$('improvebtn').addEventListener('click', () => {
     lastGenMode = 'improved';
     const pwd = improveUserPassword(userInput.value);
     if (pwd) showPassword(pwd);
     else alert(getCurrentTranslations().alertEmpty);
 });
 
-checkBtn.addEventListener('click', () => {
+$('checkbtn').addEventListener('click', () => {
     lastGenMode = 'checked';
     const text = userInput.value.trim();
-    if (!text) { alert(getCurrentTranslations().alertEmpty); return; }
-    showPassword(text);
+    if (text) showPassword(text);
+    else alert(getCurrentTranslations().alertEmpty);
 });
 
-document.getElementById('phrasebtn')?.addEventListener('click', () => {
-    const opts = getOpts();
-    if (opts.forceSimple) {
+$('phrasebtn').addEventListener('click', () => {
+    if (getOpts().forceSimple) {
         lastGenMode = 'random';
         showPassword(generatePassword());
-    } else if (typeof generatePassphrase === 'function') {
+    } else {
         generatePassphrase();
     }
 });
 
-userInput.addEventListener('keypress', e => {
-    if (e.key === 'Enter') checkBtn.click();
-});
-
+userInput.addEventListener('keypress', e => { if (e.key === 'Enter') $('checkbtn').click(); });
 copyBtn.addEventListener('click', copyPassword);
-document.getElementById('printBtn')?.addEventListener('click', printPasswordCard);
-clearBtn?.addEventListener('click', hidePassword);
-
-['showStats', 'expertMode'].forEach(id => {
-    document.getElementById(id)?.addEventListener('change', refreshStrength);
-});
+$('printBtn').addEventListener('click', printPasswordCard);
+clearBtn.addEventListener('click', hidePassword);
+['showStats', 'expertMode'].forEach(id => $(id).addEventListener('change', refreshStrength));
