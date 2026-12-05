@@ -22,7 +22,7 @@ function getCustomWords() {
     return $('customWords').value.split(',').map(w => w.trim()).filter(Boolean).slice(0, 5);
 }
 
-// Garumzīmes tiek noņemtas, lai paroli varētu ievadīt jebkurā tastatūrā
+// Bez garumzīmēm, lai paroli var ievadīt jebkurā tastatūrā
 const LV_MAP = { 'ā':'a','č':'c','ē':'e','ģ':'g','ī':'i','ķ':'k','ļ':'l','ņ':'n','š':'s','ū':'u','ž':'z' };
 
 function cleanLatvian(word) {
@@ -47,7 +47,7 @@ function addUnique(words, pool, limit) {
     }
 }
 
-// Frāzes garums ar simboliem starp vārdiem, cipariem un beigu simbolu
+// Frāzes garums ar simboliem un cipariem
 function phraseLength(parts, opts) {
     return parts.join('').length + (opts.useSymbols ? parts.length - 1 : 0) +
         (opts.useNumbers ? 2 : 0) + (opts.useSymbols ? 1 : 0);
@@ -60,8 +60,7 @@ function joinPhrase(parts, opts) {
     return { phrase: phrase + digits + endSym, digits, endSym };
 }
 
-// Vārdi netiek nogriezti. Ja frāze ir par īsu, pievieno vārdus (līdz 6).
-// fixedCount ir lietotāja izvēlēto vārdu skaits, tie nedod nejaušību
+// Saliek frāzi. fixedCount ir lietotāja vārdu skaits, tie nedod nejaušību
 function buildPhrase(words, pool, fixedCount) {
     const opts = getOpts();
     const ws = words.slice();
@@ -82,7 +81,7 @@ function buildPhrase(words, pool, fixedCount) {
     return phrase;
 }
 
-// Latviešu frāze no lokālā saraksta. Pašu vārdi iestatījumos ir prioritāri
+// Latviešu frāze, pašu vārdi ir prioritāri
 function generatePhraseLV(seedWord) {
     const custom = getCustomWords();
     const words = custom.length ? custom : seedWord ? [seedWord] : [];
@@ -91,7 +90,7 @@ function generatePhraseLV(seedWord) {
     return buildPhrase(words, LV_WORDS, fixedCount);
 }
 
-// Angļu frāze ar Datamuse API sinonīmiem. Ja API nav pieejams, lieto rezerves vārdus
+// Angļu frāze ar Datamuse sinonīmiem vai rezerves vārdiem
 async function generatePhraseEN(seedWord) {
     let words = getCustomWords().map(w => w.toLowerCase());
     let fixedCount = words.length;
@@ -128,7 +127,7 @@ async function generatePassphrase() {
     if (currentLang === 'en') {
         userInput.style.display = 'none';
         passwordEl.style.display = 'block';
-        passwordEl.textContent = '⏳ ...';
+        passwordEl.textContent = getCurrentTranslations().generating;
     }
 
     showPassword(currentLang === 'en' ? await generatePhraseEN(seedWord) : generatePhraseLV(seedWord));

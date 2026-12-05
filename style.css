@@ -79,7 +79,7 @@ nav {
 
 .lang-btn.active {
     background-color: var(--primary);
-    color: var(--text-bright);
+    color: #FFFFFF;
 }
 
 /* Animācijas */

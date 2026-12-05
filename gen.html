@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Paroļu Ģenerators</title>
+    <meta name="description" content="Izveido drošu, viegli atceramu paroles frāzi vai pārbaudi savu paroli. Darbojas pārlūkā, paroles netiek saglabātas.">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 110%22%3E%3Cpath d=%22M50 4 L94 20 V54 C94 82 74 100 50 108 C26 100 6 82 6 54 V20 Z%22 fill=%22%235865F2%22/%3E%3Cpath d=%22M34 54 l11 11 l22 -24%22 stroke=%22white%22 stroke-width=%229%22 fill=%22none%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E">
 
     <script src="theme.js"></script>
 
@@ -14,7 +16,7 @@
 <body>
 
     <nav>
-        <a href="index.html" class="logo" aria-label="Uz sākumlapu">DrošaParole</a>
+        <a href="index.html" class="logo" title="Uz sākumlapu">DrošaParole</a>
         <div class="nav-controls">
             <label class="theme-switch" title="Gaišs/tumšs noformējums">
                 <input type="checkbox" class="theme-toggle-input">
@@ -36,14 +38,14 @@
     <aside class="drawer" id="drawer">
         <div class="drawer-header">
             <span class="drawer-title" data-i18n="drawerTitle">Iestatījumi</span>
-            <button class="drawer-close" id="drawerClose">✕</button>
+            <button class="drawer-close" id="drawerClose" data-i18n-title="closeTitle" title="Aizvērt" aria-label="Aizvērt">✕</button>
         </div>
 
         <div class="drawer-section">
-            <p class="drawer-section-title" data-i18n="drawerLength">Paroles garums</p>
+            <p class="drawer-section-title" id="lbl_length" data-i18n="drawerLength">Paroles garums</p>
             <div class="slider-row">
                 <span class="slider-min">8</span>
-                <input type="range" min="8" max="32" value="16" id="length" class="slider">
+                <input type="range" min="8" max="32" value="16" id="length" class="slider" aria-labelledby="lbl_length">
                 <span class="slider-max">32</span>
                 <span class="slider-badge" id="lengthDisplay">16</span>
             </div>
@@ -52,55 +54,55 @@
         <div class="drawer-section">
             <p class="drawer-section-title" data-i18n="drawerChars">Rakstzīmes</p>
             <div class="toggle-row">
-                <span class="toggle-label">A–Z <span class="toggle-sub" data-i18n="optUpper">Lielie burti</span></span>
+                <span class="toggle-label" id="lbl_useUpper">A–Z <span class="toggle-sub" data-i18n="optUpper">Lielie burti</span></span>
                 <label class="toggle-switch">
-                    <input type="checkbox" id="useUpper" checked>
+                    <input type="checkbox" id="useUpper" aria-labelledby="lbl_useUpper" checked>
                     <span class="toggle-track"></span>
                 </label>
             </div>
             <div class="toggle-row">
-                <span class="toggle-label">a–z <span class="toggle-sub" data-i18n="optLower">Mazie burti</span></span>
+                <span class="toggle-label" id="lbl_useLower">a–z <span class="toggle-sub" data-i18n="optLower">Mazie burti</span></span>
                 <label class="toggle-switch">
-                    <input type="checkbox" id="useLower" checked>
+                    <input type="checkbox" id="useLower" aria-labelledby="lbl_useLower" checked>
                     <span class="toggle-track"></span>
                 </label>
             </div>
             <div class="toggle-row">
-                <span class="toggle-label">0–9 <span class="toggle-sub" data-i18n="optNumbers">Cipari</span></span>
+                <span class="toggle-label" id="lbl_useNumbers">0–9 <span class="toggle-sub" data-i18n="optNumbers">Cipari</span></span>
                 <label class="toggle-switch">
-                    <input type="checkbox" id="useNumbers" checked>
+                    <input type="checkbox" id="useNumbers" aria-labelledby="lbl_useNumbers" checked>
                     <span class="toggle-track"></span>
                 </label>
             </div>
             <div class="toggle-row">
-                <span class="toggle-label">!@# <span class="toggle-sub" data-i18n="optSymbols">Simboli</span></span>
+                <span class="toggle-label" id="lbl_useSymbols">!@# <span class="toggle-sub" data-i18n="optSymbols">Simboli</span></span>
                 <label class="toggle-switch">
-                    <input type="checkbox" id="useSymbols" checked>
+                    <input type="checkbox" id="useSymbols" aria-labelledby="lbl_useSymbols" checked>
                     <span class="toggle-track"></span>
                 </label>
             </div>
             <div class="toggle-row">
-                <span class="toggle-label"><span data-i18n="optNoAmbiguous">Izslēgt līdzīgas rakstzīmes (1, l, I, 0, O)</span></span>
+                <span class="toggle-label" id="lbl_noAmbiguous"><span data-i18n="optNoAmbiguous">Izslēgt līdzīgas rakstzīmes (1, l, I, 0, O)</span></span>
                 <label class="toggle-switch">
-                    <input type="checkbox" id="noAmbiguous">
+                    <input type="checkbox" id="noAmbiguous" aria-labelledby="lbl_noAmbiguous">
                     <span class="toggle-track"></span>
                 </label>
             </div>
         </div>
 
         <div class="drawer-section">
-            <p class="drawer-section-title" data-i18n="drawerCustomWords">Pielāgoti vārdi frāzei</p>
+            <p class="drawer-section-title" id="lbl_customWords" data-i18n="drawerCustomWords">Pielāgoti vārdi frāzei</p>
             <p class="drawer-hint" data-i18n="customWordsHint">Ieraksti vienu vai vairākus vārdus, kurus vēlies iekļaut savā frāzē (atdali ar komatu).</p>
-            <input type="text" id="customWords" class="drawer-input" data-i18n-placeholder="customWordsPlaceholder">
+            <input type="text" id="customWords" class="drawer-input" aria-labelledby="lbl_customWords" data-i18n-placeholder="customWordsPlaceholder">
         </div>
 
         <div class="drawer-section">
             <p class="drawer-section-title" data-i18n="drawerExpert">Eksperta režīms</p>
             <p class="drawer-hint" data-i18n="expertHint">Rāda pilnas tehniskās detaļas, tai skaitā entropiju, jaucējkodu, kombināciju skaitu un uzlaušanas laiku pie dažādiem uzbrukumu ātrumiem.</p>
             <div class="toggle-row">
-                <span class="toggle-label"><span data-i18n="optExpertMode">Ieslēgt eksperta režīmu</span></span>
+                <span class="toggle-label" id="lbl_expertMode"><span data-i18n="optExpertMode">Ieslēgt eksperta režīmu</span></span>
                 <label class="toggle-switch">
-                    <input type="checkbox" id="expertMode">
+                    <input type="checkbox" id="expertMode" aria-labelledby="lbl_expertMode">
                     <span class="toggle-track"></span>
                 </label>
             </div>
@@ -109,23 +111,23 @@
         <div class="drawer-section">
             <p class="drawer-section-title" data-i18n="drawerOther">Citi iestatījumi</p>
             <div class="toggle-row">
-                <span class="toggle-label"><span data-i18n="optAutoCheck">Automātiska noplūžu pārbaude</span></span>
+                <span class="toggle-label" id="lbl_autoCheck"><span data-i18n="optAutoCheck">Automātiska noplūžu pārbaude</span></span>
                 <label class="toggle-switch">
-                    <input type="checkbox" id="autoCheck" checked>
+                    <input type="checkbox" id="autoCheck" aria-labelledby="lbl_autoCheck" checked>
                     <span class="toggle-track"></span>
                 </label>
             </div>
             <div class="toggle-row">
-                <span class="toggle-label"><span data-i18n="optShowStats">Rādīt statistiku</span></span>
+                <span class="toggle-label" id="lbl_showStats"><span data-i18n="optShowStats">Rādīt statistiku</span></span>
                 <label class="toggle-switch">
-                    <input type="checkbox" id="showStats" checked>
+                    <input type="checkbox" id="showStats" aria-labelledby="lbl_showStats" checked>
                     <span class="toggle-track"></span>
                 </label>
             </div>
             <div class="toggle-row">
-                <span class="toggle-label"><span data-i18n="optForceSimple">Parasta parole (bez frāzēm)</span></span>
+                <span class="toggle-label" id="lbl_forceSimple"><span data-i18n="optForceSimple">Parasta parole (bez frāzēm)</span></span>
                 <label class="toggle-switch">
-                    <input type="checkbox" id="forceSimple">
+                    <input type="checkbox" id="forceSimple" aria-labelledby="lbl_forceSimple">
                     <span class="toggle-track"></span>
                 </label>
             </div>
@@ -137,7 +139,7 @@
         <p class="subtitle" data-i18n="genSubtitle">Izveido drošu paroli vai pārbaudi savu esošo</p>
 
         <div class="password-box">
-            <input type="text" id="userInput"
+            <input type="text" id="userInput" aria-labelledby="inputHint"
                 class="password-input"
                 data-i18n-placeholder="inputPlaceholder">
             <span id="password" style="display:none;"></span>
@@ -155,12 +157,36 @@
                 </svg>
             </button>
         </div>
-        <p class="input-hint" data-i18n="inputHint">Ievadi vārdu vai savu esošo paroli, vai atstāj tukšu pilnīgai nejaušībai.</p>
+        <p class="input-hint" id="inputHint" data-i18n="inputHint">Ievadi vārdu vai savu esošo paroli, vai atstāj tukšu pilnīgai nejaušībai.</p>
 
         <div class="memory-box" id="memoryBox" style="display:none;" aria-live="polite">
             <p class="memory-title" data-i18n="memTitle">Kā to atcerēties?</p>
             <p class="memory-text" id="memoryText"></p>
-            <button class="btn-print" id="printBtn" data-i18n="btnPrint">Drukāt paroles kartīti</button>
+            <div class="memory-actions">
+                <button class="btn-print" id="printBtn" data-i18n="btnPrint">Drukāt paroles kartīti</button>
+                <button class="btn-print" id="dictateBtn" data-i18n="btnDictate">Nolasīt pa burtiem</button>
+            </div>
+        </div>
+
+        <div class="memory-box dictate-box" id="dictateBox" style="display:none;">
+            <div class="dictate-head">
+                <p class="memory-title" data-i18n="dictTitle">Pieraksti paroli pa burtiem</p>
+                <button class="drawer-close" id="dictClose" data-i18n-title="closeTitle" title="Aizvērt" aria-label="Aizvērt">✕</button>
+            </div>
+            <p class="dictate-hint" data-i18n="dictHint">Pieraksti katru zīmi un spied „Nākamā“. Pārliecinies, ka tuvumā neviens nenoklausās.</p>
+            <div class="dictate-current" aria-live="polite">
+                <span class="dictate-char" id="dictChar"></span>
+                <span class="dictate-label" id="dictLabel"></span>
+                <span class="dictate-count" id="dictCount"></span>
+            </div>
+            <div class="dictate-tiles" id="dictTiles" aria-hidden="true"></div>
+            <div class="dictate-actions">
+                <button class="btn-secondary" id="dictPrev" data-i18n="dictPrev">Iepriekšējā</button>
+                <button class="btn-secondary" id="dictRepeat" data-i18n="dictRepeat">Atkārtot</button>
+                <button class="btn-secondary" id="dictNext" data-i18n="dictNext">Nākamā</button>
+            </div>
+            <button class="btn-print" id="dictAuto">Nolasīt visu pēc kārtas</button>
+            <p class="dictate-note" id="dictNote"></p>
         </div>
 
         <div class="stats-panel" id="statsPanel" style="display:none;" aria-live="polite">

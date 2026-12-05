@@ -16,6 +16,13 @@
     --green: #3BA55D;
     --red: #ED4245;
 
+    --text-muted: #B0B3B8;
+    --primary-text: #949CF8;
+    --green-text: #57C785;
+    --red-text: #FF8A8C;
+    --orange-text: #FAA81A;
+    --hash-text: #7FDBCA;
+
     --shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
     --shadow-hover: 0 8px 20px rgba(88, 101, 242, 0.3);
 
@@ -37,6 +44,13 @@
 
     --green: #2B8A47;
     --red: #D0313D;
+
+    --text-muted: #54575E;
+    --primary-text: #3E48B5;
+    --green-text: #17652F;
+    --red-text: #A8202C;
+    --orange-text: #8A4F00;
+    --hash-text: #0B6656;
 
     --shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
     --shadow-hover: 0 8px 20px rgba(71, 82, 196, 0.15);

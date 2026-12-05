@@ -1,4 +1,4 @@
-// Tēma un teksta lielums tiek iestatīti pirms lapas zīmēšanas, lai tā nemirgo
+// Tēma un teksta lielums pirms lapas zīmēšanas, lai nemirgo
 const root = document.documentElement;
 root.dataset.theme    = localStorage.getItem('theme') === 'light' ? 'light' : 'dark';
 root.dataset.textsize = ['0', '1', '2'].includes(localStorage.getItem('textSize')) ? localStorage.getItem('textSize') : '0';

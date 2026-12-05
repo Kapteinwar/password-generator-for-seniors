@@ -8,7 +8,8 @@ const copyBtn      = $('copybtn');
 const clearBtn     = $('clearbtn');
 const bar          = $('bar');
 
-const RED = '#ED4245', ORANGE = '#FAA81A', GREEN = '#3BA55D';
+// Krāsas no CSS, lai teksts salasāms abos režīmos
+const RED = 'var(--red-text)', ORANGE = 'var(--orange-text)', GREEN = 'var(--green-text)';
 
 // Kā parole iegūta (random, phrase, improved vai checked)
 let lastGenMode = 'random';
@@ -69,8 +70,7 @@ function generatePassword() {
     return fisherYatesShuffle([...pwd]).join('').substring(0, length);
 }
 
-// Teksta uzlabošana. Lietotāja teksts paliek atpazīstams, un, ja tas ir par īsu,
-// tiek pievienoti viegli atcerami vārdi (NIST norāda, ka burtu aizstāšana ir paredzama)
+// Teksta uzlabošana. Teksts paliek atpazīstams, klāt nāk viegli atcerami vārdi (NIST)
 function improveUserPassword(text) {
     if (!text || !text.trim()) return null;
     const opts = getOpts();
@@ -93,10 +93,12 @@ function analyse(pwd) {
     if (opts.showStats) updateStats(pwd);
     updateExpertPanel(pwd, opts.expertMode);
     renderMemoryBox(pwd);
+    if (dictateOpen() && dict.pwd === pwd) renderDictate();
     return opts;
 }
 
 function showPassword(pwd) {
+    closeDictate();
     userInput.style.display  = 'none';
     passwordEl.style.display = 'block';
     passwordEl.textContent   = pwd;
@@ -109,6 +111,7 @@ function hidePassword() {
     userInput.style.display  = 'block';
     userInput.value = '';
     userInput.focus();
+    closeDictate();
     for (const el of [statsPanel, clearBtn, $('expertPanel'), $('memoryBox')]) el.style.display = 'none';
 }
 
@@ -126,7 +129,7 @@ function escapeHTML(str) {
     return str.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 
-// Frāzes vārdi un beigu daļa. Ekrānā vārdi treknrakstā, kartītē parasti
+// Frāzes vārdi un beigu daļa palīgam un kartītei
 function phraseHint(t, wrap, dot) {
     const { words, digits, endSym } = lastPhraseInfo;
     const end = digits + endSym;
@@ -166,6 +169,114 @@ function printPasswordCard() {
     window.print();
 }
 
+// Diktēšana pa burtiem senioriem bez printera (Web Speech API)
+const dict = { pwd: '', i: 0, auto: false, timer: null, utterance: null };
+const speech = window.speechSynthesis;
+
+// Dabiskās balsis ir skaidrākas
+function findVoice() {
+    const rank = v => /natural/i.test(v.name) * 2 + /online|google/i.test(v.name);
+    const voices = (speech?.getVoices() || []).filter(v => v.lang.toLowerCase().startsWith(currentLang));
+    return voices.sort((a, b) => rank(b) - rank(a))[0] || null;
+}
+
+// Burta nosaukums un piemēra vārds, punkti dod pauzes
+function describeChar(c, t) {
+    const low = c.toLowerCase();
+    if (low !== c.toUpperCase()) {
+        const upper = c !== low;
+        const word  = t.letterWords[low];
+        return {
+            label: (upper ? t.dictUpper : t.dictLower) + (word ? `, ${t.dictAs} ${word}` : ''),
+            say:   `${upper ? t.dictSayUpper : t.dictSayLower}. ${t.letterNames[low] || c}.` + (word ? ` ${t.dictAs} ${word}.` : '')
+        };
+    }
+    const label = /[0-9]/.test(c) ? t.dictDigit : t.symbolNames[c] || t.dictSymbol;
+    return { label, say: /[0-9]/.test(c) ? `${label}. ${c}.` : label };
+}
+
+// Īsa pauze, lai pārlūks neizlaistu runu
+function speak(text, onEnd) {
+    const voice = findVoice();
+    clearTimeout(dict.timer);
+    dict.utterance = null;
+    speech?.cancel();
+    if (!text) return;
+    if (!voice) { if (onEnd) dict.timer = setTimeout(onEnd, 2500); return; }
+    dict.timer = setTimeout(() => {
+        const u = Object.assign(new SpeechSynthesisUtterance(text), { voice, lang: voice.lang, rate: 0.7 });
+        if (onEnd) u.onend = () => { if (dict.utterance === u) dict.timer = setTimeout(onEnd, 1200); };
+        dict.utterance = u;
+        speech.resume?.();
+        speech.speak(u);
+    }, 200);
+}
+
+function stopAuto() {
+    dict.auto = false;
+    speak('');
+}
+
+function renderDictate(note) {
+    const t = getCurrentTranslations();
+    const c = dict.pwd[dict.i];
+    const voice = findVoice();
+    $('dictChar').textContent = c === ' ' ? '␣' : c;
+    $('dictLabel').textContent = describeChar(c, t).label;
+    $('dictCount').textContent = `${dict.i + 1} ${t.dictOf} ${dict.pwd.length}`;
+    $('dictTiles').innerHTML = [...dict.pwd].map((ch, i) =>
+        `<span class="dictate-tile${i < dict.i ? ' done' : i === dict.i ? ' current' : ''}">${escapeHTML(ch)}</span>`).join('');
+    $('dictPrev').disabled = dict.i === 0;
+    $('dictNext').disabled = dict.i === dict.pwd.length - 1;
+    $('dictRepeat').style.display = voice ? '' : 'none';
+    $('dictAuto').textContent = dict.auto ? t.dictStop : voice ? t.dictAuto : t.dictAutoShow;
+    $('dictNote').textContent = note || (voice ? '' : t.dictNoVoice);
+}
+
+function goTo(i) {
+    stopAuto();
+    dict.i = Math.max(0, Math.min(dict.pwd.length - 1, i));
+    renderDictate();
+    speak(describeChar(dict.pwd[dict.i], getCurrentTranslations()).say);
+}
+
+function autoStep() {
+    speak(describeChar(dict.pwd[dict.i], getCurrentTranslations()).say, () => {
+        if (!dict.auto) return;
+        if (dict.i === dict.pwd.length - 1) {
+            dict.auto = false;
+            return renderDictate(getCurrentTranslations().dictDone);
+        }
+        dict.i++;
+        renderDictate();
+        autoStep();
+    });
+}
+
+function toggleAuto() {
+    if (dict.auto) { stopAuto(); return renderDictate(); }
+    dict.auto = true;
+    dict.i = 0;
+    renderDictate();
+    autoStep();
+}
+
+function openDictate() {
+    const pwd = getCurrentPasswordText();
+    if (!pwd) return;
+    dict.pwd = pwd;
+    $('dictateBox').style.display = 'flex';
+    goTo(0);
+    $('dictateBox').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function closeDictate() {
+    stopAuto();
+    $('dictateBox').style.display = 'none';
+}
+
+const dictateOpen = () => $('dictateBox').style.display !== 'none';
+
 // Statistika. Rakstzīmju kopas lielums R un entropija E = L × log2(R)
 const CHAR_TYPES = [
     { re: /[a-z]/g,         size: 26, key: 'charLower',   color: '#5865F2' },
@@ -186,7 +297,7 @@ function calcEntropy(R, length) {
     return R > 0 && length > 0 ? length * Math.log2(R) : 0;
 }
 
-// Robežas pēc entropijas bitiem, lai vērtējums sakrīt ar uzlaušanas laiku
+// Stipruma robežas pēc entropijas bitiem
 const STRENGTH = [
     { max: 40,       key: 'Weak',   color: RED,    pct: '20%'  },
     { max: 60,       key: 'Medium', color: ORANGE, pct: '50%'  },
@@ -250,7 +361,7 @@ function updateStats(pwd) {
     applyBreachOverride(pwd);
 }
 
-// Noplūdēs atrasta parole vienmēr ir vāja, neatkarīgi no garuma
+// Noplūdēs atrasta parole vienmēr ir vāja
 let lastBreach = { pwd: null, count: 0 };
 
 function applyBreachOverride(pwd) {
@@ -415,5 +526,12 @@ $('phrasebtn').addEventListener('click', () => {
 userInput.addEventListener('keypress', e => { if (e.key === 'Enter') $('checkbtn').click(); });
 copyBtn.addEventListener('click', copyPassword);
 $('printBtn').addEventListener('click', printPasswordCard);
+$('dictateBtn').addEventListener('click', openDictate);
+$('dictClose').addEventListener('click', closeDictate);
+$('dictPrev').addEventListener('click', () => goTo(dict.i - 1));
+$('dictNext').addEventListener('click', () => goTo(dict.i + 1));
+$('dictRepeat').addEventListener('click', () => goTo(dict.i));
+$('dictAuto').addEventListener('click', toggleAuto);
+speech?.addEventListener('voiceschanged', () => { if (dictateOpen()) renderDictate(); });
 clearBtn.addEventListener('click', hidePassword);
 ['showStats', 'expertMode'].forEach(id => $(id).addEventListener('change', refreshStrength));
