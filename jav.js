@@ -169,18 +169,26 @@ function printPasswordCard() {
     window.print();
 }
 
-// Diktēšana pa burtiem senioriem bez printera (Web Speech API)
-const dict = { pwd: '', i: 0, auto: false, timer: null, utterance: null };
-const speech = window.speechSynthesis;
+// Diktēšana pa burtiem senioriem bez printera. Balsi veido balss.js pašā pārlūkā
+const dict = { pwd: '', i: 0, auto: false, timer: null, token: null, gap: +localStorage.getItem('dictGap') || 3000,
+               voiceLang: null, status: '', progress: 0 };
+const player = new Audio();
+const sayText = c => describeChar(c, getCurrentTranslations()).say;
 
-// Dabiskās balsis ir skaidrākas
-function findVoice() {
-    const rank = v => /natural/i.test(v.name) * 2 + /online|google/i.test(v.name);
-    const voices = (speech?.getVoices() || []).filter(v => v.lang.toLowerCase().startsWith(currentLang));
-    return voices.sort((a, b) => rank(b) - rank(a))[0] || null;
+// Balss ielāde ar progresu. Pēc tam fonā sagatavo visas paroles zīmes, lai šķiršana būtu bez aiztures
+function startVoice() {
+    const lang = dict.voiceLang = currentLang;
+    dict.status = 'loading';
+    Balss.load(lang, p => { dict.progress = p; if (dictateOpen()) renderDictate(); })
+        .then(async () => {
+            dict.status = 'ready';
+            renderDictate();
+            for (const c of new Set(dict.pwd)) await Balss.clip(lang, sayText(c)).catch(() => {});
+        })
+        .catch(() => { dict.status = 'error'; renderDictate(); });
 }
 
-// Burta nosaukums un piemēra vārds, punkti dod pauzes
+// Paskaidrojums ekrānā un ieraksta teksts (say), punkti dod pauzes
 function describeChar(c, t) {
     const low = c.toLowerCase();
     if (low !== c.toUpperCase()) {
@@ -195,32 +203,30 @@ function describeChar(c, t) {
     return { label, say: /[0-9]/.test(c) ? `${label}. ${c}.` : label };
 }
 
-// Īsa pauze, lai pārlūks neizlaistu runu
-function speak(text, onEnd) {
-    const voice = findVoice();
+function speak(c, onEnd) {
     clearTimeout(dict.timer);
-    dict.utterance = null;
-    speech?.cancel();
-    if (!text) return;
-    if (!voice) { if (onEnd) dict.timer = setTimeout(onEnd, 2500); return; }
-    dict.timer = setTimeout(() => {
-        const u = Object.assign(new SpeechSynthesisUtterance(text), { voice, lang: voice.lang, rate: 0.7 });
-        if (onEnd) u.onend = () => { if (dict.utterance === u) dict.timer = setTimeout(onEnd, 1200); };
-        dict.utterance = u;
-        speech.resume?.();
-        speech.speak(u);
-    }, 200);
+    const token = dict.token = {};
+    player.pause();
+    if (c == null) return;
+    const next = delay => { if (dict.token === token && onEnd) dict.timer = setTimeout(onEnd, delay); };
+    if (dict.status === 'error') return next(dict.gap + 1000);
+    Balss.clip(currentLang, sayText(c)).then(url => {
+        if (dict.token !== token) return;
+        player.src = url;
+        player.onended = () => next(dict.gap);
+        return player.play();
+    }).catch(() => next(dict.gap + 1000));
 }
 
 function stopAuto() {
     dict.auto = false;
-    speak('');
+    speak(null);
 }
 
 function renderDictate(note) {
     const t = getCurrentTranslations();
     const c = dict.pwd[dict.i];
-    const voice = findVoice();
+    if (dict.voiceLang !== currentLang) startVoice();
     $('dictChar').textContent = c === ' ' ? '␣' : c;
     $('dictLabel').textContent = describeChar(c, t).label;
     $('dictCount').textContent = `${dict.i + 1} ${t.dictOf} ${dict.pwd.length}`;
@@ -228,20 +234,22 @@ function renderDictate(note) {
         `<span class="dictate-tile${i < dict.i ? ' done' : i === dict.i ? ' current' : ''}">${escapeHTML(ch)}</span>`).join('');
     $('dictPrev').disabled = dict.i === 0;
     $('dictNext').disabled = dict.i === dict.pwd.length - 1;
-    $('dictRepeat').style.display = voice ? '' : 'none';
-    $('dictAuto').textContent = dict.auto ? t.dictStop : voice ? t.dictAuto : t.dictAutoShow;
-    $('dictNote').textContent = note || (voice ? '' : t.dictNoVoice);
+    const midway = dict.i > 0 && dict.i < dict.pwd.length - 1;
+    $('dictAuto').textContent = dict.auto ? t.dictStop : midway ? t.dictResume : t.dictAuto;
+    document.querySelectorAll('.dict-speed-btn').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.gap === dict.gap)));
+    $('dictNote').textContent = note ||
+        (dict.status === 'loading' ? `${t.dictLoading} ${Math.round(dict.progress * 100)}%` : dict.status === 'error' ? t.dictVoiceError : '');
 }
 
 function goTo(i) {
     stopAuto();
     dict.i = Math.max(0, Math.min(dict.pwd.length - 1, i));
     renderDictate();
-    speak(describeChar(dict.pwd[dict.i], getCurrentTranslations()).say);
+    speak(dict.pwd[dict.i]);
 }
 
 function autoStep() {
-    speak(describeChar(dict.pwd[dict.i], getCurrentTranslations()).say, () => {
+    speak(dict.pwd[dict.i], () => {
         if (!dict.auto) return;
         if (dict.i === dict.pwd.length - 1) {
             dict.auto = false;
@@ -253,18 +261,26 @@ function autoStep() {
     });
 }
 
+// Automātiska nolasīšana izvēlētajā tempā. Pēc apturēšanas turpina no tās pašas zīmes
 function toggleAuto() {
     if (dict.auto) { stopAuto(); return renderDictate(); }
+    if (dict.i === dict.pwd.length - 1) dict.i = 0;
     dict.auto = true;
-    dict.i = 0;
     renderDictate();
     autoStep();
+}
+
+function setGap(gap) {
+    dict.gap = gap;
+    localStorage.setItem('dictGap', gap);
+    renderDictate();
 }
 
 function openDictate() {
     const pwd = getCurrentPasswordText();
     if (!pwd) return;
     dict.pwd = pwd;
+    if (dict.status === 'error') dict.voiceLang = null;
     $('dictateBox').style.display = 'flex';
     goTo(0);
     $('dictateBox').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -532,6 +548,6 @@ $('dictPrev').addEventListener('click', () => goTo(dict.i - 1));
 $('dictNext').addEventListener('click', () => goTo(dict.i + 1));
 $('dictRepeat').addEventListener('click', () => goTo(dict.i));
 $('dictAuto').addEventListener('click', toggleAuto);
-speech?.addEventListener('voiceschanged', () => { if (dictateOpen()) renderDictate(); });
+document.querySelectorAll('.dict-speed-btn').forEach(b => b.addEventListener('click', () => setGap(+b.dataset.gap)));
 clearBtn.addEventListener('click', hidePassword);
 ['showStats', 'expertMode'].forEach(id => $(id).addEventListener('change', refreshStrength));

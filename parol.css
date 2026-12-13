@@ -896,6 +896,38 @@ h1 {
     cursor: default;
 }
 
+.dictate-speed {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.dictate-speed-label {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-right: 4px;
+}
+
+.dict-speed-btn {
+    flex: 1;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 2px solid var(--bg-light);
+    background: var(--bg-dark);
+    color: var(--text);
+    font-weight: 600;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.dict-speed-btn[aria-pressed="true"] {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #FFFFFF;
+}
+
 .print-card { display: none; }
 
 @media print {

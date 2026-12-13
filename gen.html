@@ -173,7 +173,7 @@
                 <p class="memory-title" data-i18n="dictTitle">Pieraksti paroli pa burtiem</p>
                 <button class="drawer-close" id="dictClose" data-i18n-title="closeTitle" title="Aizvērt" aria-label="Aizvērt">✕</button>
             </div>
-            <p class="dictate-hint" data-i18n="dictHint">Pieraksti katru zīmi un spied „Nākamā“. Pārliecinies, ka tuvumā neviens nenoklausās.</p>
+            <p class="dictate-hint" data-i18n="dictHint">Pieraksti katru zīmi un spied „Nākamā“ vai ļauj rīkam lasīt pašam izvēlētajā tempā. Pārliecinies, ka tuvumā neviens nenoklausās.</p>
             <div class="dictate-current" aria-live="polite">
                 <span class="dictate-char" id="dictChar"></span>
                 <span class="dictate-label" id="dictLabel"></span>
@@ -184,6 +184,12 @@
                 <button class="btn-secondary" id="dictPrev" data-i18n="dictPrev">Iepriekšējā</button>
                 <button class="btn-secondary" id="dictRepeat" data-i18n="dictRepeat">Atkārtot</button>
                 <button class="btn-secondary" id="dictNext" data-i18n="dictNext">Nākamā</button>
+            </div>
+            <div class="dictate-speed" role="group" aria-labelledby="dictSpeedLabel">
+                <span class="dictate-speed-label" id="dictSpeedLabel" data-i18n="dictSpeed">Pauze starp zīmēm</span>
+                <button class="dict-speed-btn" data-gap="5000" data-i18n="dictSlow" aria-pressed="false">Lēni (5 s)</button>
+                <button class="dict-speed-btn" data-gap="3000" data-i18n="dictMedium" aria-pressed="true">Vidēji (3 s)</button>
+                <button class="dict-speed-btn" data-gap="1500" data-i18n="dictFast" aria-pressed="false">Ātri (1,5 s)</button>
             </div>
             <button class="btn-print" id="dictAuto">Nolasīt visu pēc kārtas</button>
             <p class="dictate-note" id="dictNote"></p>
@@ -299,6 +305,7 @@
     <div class="popup" id="notification" data-i18n="notificationCopied" aria-live="polite" role="status">Nokopēts!</div>
 
     <script src="valod.js"></script>
+    <script src="balss.js"></script>
     <script src="jav.js"></script>
     <script src="vardi_lv.js"></script>
     <script src="passphrase.js"></script>
