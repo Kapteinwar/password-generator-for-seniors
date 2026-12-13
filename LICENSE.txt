@@ -30,3 +30,11 @@ LU Latviešu valodas institūts, http://hdl.handle.net/20.500.12574/149)
 un tiek izplatīts ar licenci Creative Commons Attribution-ShareAlike 4.0
 International (CC BY-SA 4.0): https://creativecommons.org/licenses/by-sa/4.0/
 Uz šo failu MIT licence neattiecas.
+
+Balss funkcija (balss.js) pārlūkā ielādē šīs ārējās sastāvdaļas, tās nav
+šī projekta daļa, un uz tām attiecas to pašu licences.
+Piper runas sintēze (https://github.com/rhasspy/piper), MIT licence.
+Latviešu balss lv_LV-aivars-medium (rhasspy/piper-voices), CC0 1.0.
+Angļu balss en_US-hfc_female-medium (rhasspy/piper-voices), apmācīta ar
+Hi-Fi TTS datu kopu, Creative Commons Attribution 4.0 (CC BY 4.0).
+ONNX Runtime Web (Microsoft), MIT licence.
