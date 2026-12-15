@@ -3,7 +3,7 @@
 ## Funkcionālās prasības
 ### Lietotājs
 * **Var ģenerēt viegli iegaumējamu frāzes paroli latviešu vai angļu valodā, pēc izvēles norādot savu vārdu;**
-* **Var ģenerēt nejaušu paroli ar izvēlētu garumu (8–32 zīmes) un rakstzīmju veidiem;**
+* **Var ģenerēt nejaušu paroli ar izvēlētu garumu (8-32 zīmes) un rakstzīmju veidiem;**
 * **Var uzlabot paša ievadītu tekstu, pievienojot ciparus un simbolus;**
 * **Var pārbaudīt esošu paroli, to nemainot;**
 * **Var redzēt paroles stiprumu, aptuveno uzlaušanas laiku un to, cik viegli paroli atcerēties;**
