@@ -7,11 +7,13 @@
     <meta name="description" content="Izveido drošu, viegli atceramu paroles frāzi vai pārbaudi savu paroli. Darbojas pārlūkā, paroles netiek saglabātas.">
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 110%22%3E%3Cpath d=%22M50 4 L94 20 V54 C94 82 74 100 50 108 C26 100 6 82 6 54 V20 Z%22 fill=%22%235865F2%22/%3E%3Cpath d=%22M34 54 l11 11 l22 -24%22 stroke=%22white%22 stroke-width=%229%22 fill=%22none%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E">
 
-    <script src="theme.js"></script>
+    <script src="theme.js?v=12"></script>
 
-    <link rel="stylesheet" href="main.css">
-    <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="parol.css">
+    <script src="analitika.js?v=12"></script>
+
+    <link rel="stylesheet" href="main.css?v=12">
+    <link rel="stylesheet" href="style.css?v=12">
+    <link rel="stylesheet" href="parol.css?v=12">
 </head>
 <body>
 
@@ -134,180 +136,185 @@
         </div>
     </aside>
 
-    <main>
-        <h1 data-i18n="genTitle">Paroļu Ģenerētājs</h1>
-        <p class="subtitle" data-i18n="genSubtitle">Izveido drošu paroli vai pārbaudi savu esošo</p>
+    <main id="genMain">
+        <section class="gen-controls">
+            <h1 data-i18n="genTitle">Paroļu Ģenerētājs</h1>
+            <p class="subtitle" data-i18n="genSubtitle">Izveido drošu paroli vai pārbaudi savu esošo</p>
 
-        <div class="password-box">
-            <input type="text" id="userInput" aria-labelledby="inputHint"
-                class="password-input"
-                data-i18n-placeholder="inputPlaceholder">
-            <span id="password" style="display:none;"></span>
-            <button class="copy-icon" id="clearbtn" data-i18n-title="clearBtnTitle" title="Notīrīt un rakstīt no jauna" aria-label="Notīrīt paroli" style="display:none;">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M3 6h18"></path>
-                    <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-                    <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
-                </svg>
-            </button>
-            <button class="copy-icon" id="copybtn" title="Kopēt" aria-label="Kopēt paroli">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="9" y="9" width="11" height="11" rx="2"></rect>
-                    <path d="M5 15V5a2 2 0 0 1 2-2h10"></path>
-                </svg>
-            </button>
-        </div>
-        <p class="input-hint" id="inputHint" data-i18n="inputHint">Ievadi vārdu vai savu esošo paroli, vai atstāj tukšu pilnīgai nejaušībai.</p>
-
-        <div class="memory-box" id="memoryBox" style="display:none;" aria-live="polite">
-            <p class="memory-title" data-i18n="memTitle">Kā to atcerēties?</p>
-            <p class="memory-text" id="memoryText"></p>
-            <div class="memory-actions">
-                <button class="btn-print" id="printBtn" data-i18n="btnPrint">Drukāt paroles kartīti</button>
-                <button class="btn-print" id="dictateBtn" data-i18n="btnDictate">Nolasīt pa burtiem</button>
-            </div>
-        </div>
-
-        <div class="memory-box dictate-box" id="dictateBox" style="display:none;">
-            <div class="dictate-head">
-                <p class="memory-title" data-i18n="dictTitle">Pieraksti paroli pa burtiem</p>
-                <button class="drawer-close" id="dictClose" data-i18n-title="closeTitle" title="Aizvērt" aria-label="Aizvērt">✕</button>
-            </div>
-            <p class="dictate-hint" data-i18n="dictHint">Pieraksti katru zīmi un spied „Nākamā“ vai ļauj rīkam lasīt pašam izvēlētajā tempā. Pārliecinies, ka tuvumā neviens nenoklausās.</p>
-            <div class="dictate-current" aria-live="polite">
-                <span class="dictate-char" id="dictChar"></span>
-                <span class="dictate-label" id="dictLabel"></span>
-                <span class="dictate-count" id="dictCount"></span>
-            </div>
-            <div class="dictate-tiles" id="dictTiles" aria-hidden="true"></div>
-            <div class="dictate-actions">
-                <button class="btn-secondary" id="dictPrev" data-i18n="dictPrev">Iepriekšējā</button>
-                <button class="btn-secondary" id="dictRepeat" data-i18n="dictRepeat">Atkārtot</button>
-                <button class="btn-secondary" id="dictNext" data-i18n="dictNext">Nākamā</button>
-            </div>
-            <div class="dictate-speed" role="group" aria-labelledby="dictSpeedLabel">
-                <span class="dictate-speed-label" id="dictSpeedLabel" data-i18n="dictSpeed">Pauze starp zīmēm</span>
-                <button class="dict-speed-btn" data-gap="5000" data-i18n="dictSlow" aria-pressed="false">Lēni (5 s)</button>
-                <button class="dict-speed-btn" data-gap="3000" data-i18n="dictMedium" aria-pressed="true">Vidēji (3 s)</button>
-                <button class="dict-speed-btn" data-gap="1500" data-i18n="dictFast" aria-pressed="false">Ātri (1,5 s)</button>
-            </div>
-            <button class="btn-print" id="dictAuto">Nolasīt visu pēc kārtas</button>
-            <p class="dictate-note" id="dictNote"></p>
-        </div>
-
-        <div class="stats-panel" id="statsPanel" style="display:none;" aria-live="polite">
-            <div class="stats-hero">
-                <div class="stats-hero-icon" id="statsIcon">
-                    <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <rect x="3" y="11" width="18" height="11" rx="2"></rect>
-                        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            <div class="password-box" id="passwordBox" data-clarity-mask="true">
+                <input type="text" id="userInput" aria-labelledby="inputHint"
+                    class="password-input"
+                    data-i18n-placeholder="inputPlaceholder">
+                <span id="password" style="display:none;"></span>
+                <button class="copy-icon" id="clearbtn" data-i18n-title="clearBtnTitle" title="Notīrīt un rakstīt no jauna" aria-label="Notīrīt paroli" style="display:none;">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 6h18"></path>
+                        <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                        <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
                     </svg>
+                </button>
+                <button class="copy-icon" id="copybtn" title="Kopēt" aria-label="Kopēt paroli">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="9" y="9" width="11" height="11" rx="2"></rect>
+                        <path d="M5 15V5a2 2 0 0 1 2-2h10"></path>
+                    </svg>
+                </button>
+            </div>
+            <p class="input-hint" id="inputHint" data-i18n="inputHint">Ievadi vārdu vai savu esošo paroli, vai atstāj tukšu pilnīgai nejaušībai.</p>
+
+            <div class="actions">
+                <button class="btn-phrase" id="phrasebtn">
+                    <span data-i18n="btnPhrase">Ģenerēt viegli atceramu frāzi</span>
+                    <span class="btn-badge" data-i18n="btnPhraseBadge">ieteicams</span>
+                </button>
+
+                <div class="actions-row">
+                    <button class="btn-check" id="checkbtn" data-i18n="btnCheck">Pārbaudīt ievadīto paroli</button>
+                    <button class="btn-secondary" id="improvebtn" data-i18n="btnImprove">Uzlabot ievadīto</button>
                 </div>
-                <div class="stats-hero-info">
-                    <div class="stats-hero-label" data-i18n="statsStrength">Paroles stiprums</div>
-                    <div class="stats-hero-value" id="statsStrengthVal">-</div>
-                    <div class="stats-hero-time" id="statsTimeVal">-</div>
+
+                <div class="actions-row" id="resultActions" style="display:none;">
+                    <button class="btn-print" id="printBtn" data-i18n="btnPrint">Drukāt paroles kartīti</button>
+                    <button class="btn-print" id="dictateBtn" data-i18n="btnDictate">Nolasīt pa burtiem</button>
                 </div>
+
+                <button class="settings-link" id="settingsBtn" data-i18n="btnSettings" aria-expanded="false" aria-controls="drawer">
+                    Papildu iestatījumi (garums, simboli...)
+                </button>
+            </div>
+        </section>
+
+        <section class="gen-results" id="genResults" style="display:none;">
+            <div class="memory-box dictate-box" id="dictateBox" data-clarity-mask="true" style="display:none;">
+                <div class="dictate-head">
+                    <p class="memory-title" data-i18n="dictTitle">Pieraksti paroli pa burtiem</p>
+                    <button class="drawer-close" id="dictClose" data-i18n-title="closeTitle" title="Aizvērt" aria-label="Aizvērt">✕</button>
+                </div>
+                <p class="dictate-hint" data-i18n="dictHint">Pieraksti katru zīmi un spied „Nākamā“ vai ļauj rīkam lasīt pašam izvēlētajā tempā. Pārliecinies, ka tuvumā neviens nenoklausās.</p>
+                <div class="dictate-current" aria-live="polite">
+                    <span class="dictate-char" id="dictChar"></span>
+                    <span class="dictate-label" id="dictLabel"></span>
+                    <span class="dictate-count" id="dictCount"></span>
+                </div>
+                <div class="dictate-tiles" id="dictTiles" aria-hidden="true"></div>
+                <div class="dictate-actions">
+                    <button class="btn-secondary" id="dictPrev" data-i18n="dictPrev">Iepriekšējā</button>
+                    <button class="btn-secondary" id="dictRepeat" data-i18n="dictRepeat">Atkārtot</button>
+                    <button class="btn-secondary" id="dictNext" data-i18n="dictNext">Nākamā</button>
+                </div>
+                <div class="dictate-speed" role="group" aria-labelledby="dictSpeedLabel">
+                    <span class="dictate-speed-label" id="dictSpeedLabel" data-i18n="dictSpeed">Pauze starp zīmēm</span>
+                    <button class="dict-speed-btn" data-gap="5000" data-i18n="dictSlow" aria-pressed="false">Lēni (5 s)</button>
+                    <button class="dict-speed-btn" data-gap="3000" data-i18n="dictMedium" aria-pressed="true">Vidēji (3 s)</button>
+                    <button class="dict-speed-btn" data-gap="1500" data-i18n="dictFast" aria-pressed="false">Ātri (1,5 s)</button>
+                </div>
+                <button class="btn-print" id="dictAuto">Nolasīt visu pēc kārtas</button>
+                <p class="dictate-note" id="dictNote"></p>
             </div>
 
-            <div class="bar-bg">
-                <div class="bar-fill" id="bar"></div>
+            <div class="memory-box" id="memoryBox" data-clarity-mask="true" style="display:none;" aria-live="polite">
+                <p class="memory-title" data-i18n="memTitle">Kā to atcerēties?</p>
+                <p class="memory-text" id="memoryText"></p>
             </div>
 
-            <p class="stats-explain" id="statsExplain"></p>
-
-            <div class="stats-grid">
-                <div class="stats-item">
-                    <span class="stats-item-label" data-i18n="statsLength">Garums</span>
-                    <span class="stats-item-val" id="statsLen">-</span>
-                </div>
-                <div class="stats-item">
-                    <span class="stats-item-label" data-i18n="statsMemory">Viegli atcerēties?</span>
-                    <span class="stats-item-val" id="statsMemory">-</span>
-                </div>
-                <div class="stats-item stats-item--wide">
-                    <span class="stats-item-label" data-i18n="statsRandomness">Cik grūti paroli uzminēt</span>
-                    <div class="randomness-row">
-                        <span class="randomness-endpoint" data-i18n="randomEasy">Viegli</span>
-                        <div class="randomness-scale" id="randomScale">
-                            <div class="randomness-dot"></div>
-                            <div class="randomness-dot"></div>
-                            <div class="randomness-dot"></div>
-                            <div class="randomness-dot"></div>
-                            <div class="randomness-dot"></div>
-                        </div>
-                        <span class="randomness-endpoint" data-i18n="randomHard">Ļoti grūti</span>
+            <div class="stats-panel" id="statsPanel" style="display:none;" aria-live="polite">
+                <div class="stats-hero">
+                    <div class="stats-hero-icon" id="statsIcon">
+                        <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="11" width="18" height="11" rx="2"></rect>
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                        </svg>
+                    </div>
+                    <div class="stats-hero-info">
+                        <div class="stats-hero-label" data-i18n="statsStrength">Paroles stiprums</div>
+                        <div class="stats-hero-value" id="statsStrengthVal">-</div>
+                        <div class="stats-hero-time" id="statsTimeVal">-</div>
                     </div>
                 </div>
-                <div class="stats-item" id="hibpItem">
-                    <span class="stats-item-label" data-i18n="hibpLabel">Noplūdes</span>
-                    <span class="stats-item-val" id="hibpText">–</span>
+
+                <div class="bar-bg">
+                    <div class="bar-fill" id="bar"></div>
+                </div>
+
+                <p class="stats-explain" id="statsExplain"></p>
+
+                <div class="why-box" id="whyBox">
+                    <p class="why-title" id="whyTitle"></p>
+                    <ul class="why-list" id="whyList" data-clarity-mask="true"></ul>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stats-item">
+                        <span class="stats-item-label" data-i18n="statsLength">Garums</span>
+                        <span class="stats-item-val" id="statsLen">-</span>
+                    </div>
+                    <div class="stats-item">
+                        <span class="stats-item-label" data-i18n="statsMemory">Viegli atcerēties?</span>
+                        <span class="stats-item-val" id="statsMemory">-</span>
+                    </div>
+                    <div class="stats-item stats-item--wide">
+                        <span class="stats-item-label" data-i18n="statsRandomness">Cik grūti paroli uzminēt</span>
+                        <div class="randomness-row">
+                            <span class="randomness-endpoint" data-i18n="randomEasy">Viegli</span>
+                            <div class="randomness-scale" id="randomScale">
+                                <div class="randomness-dot"></div>
+                                <div class="randomness-dot"></div>
+                                <div class="randomness-dot"></div>
+                                <div class="randomness-dot"></div>
+                                <div class="randomness-dot"></div>
+                            </div>
+                            <span class="randomness-endpoint" data-i18n="randomHard">Ļoti grūti</span>
+                        </div>
+                    </div>
+                    <div class="stats-item" id="hibpItem">
+                        <span class="stats-item-label" data-i18n="hibpLabel">Noplūdes</span>
+                        <span class="stats-item-val" id="hibpText">–</span>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="expert-panel" id="expertPanel" data-clarity-mask="true" style="display:none;">
+                <p class="expert-title" data-i18n="expertPanelTitle">Tehniskās detaļas</p>
+
+                <div class="expert-row">
+                    <span class="expert-label" data-i18n="expEntropyLabel">Precīza entropija</span>
+                    <span class="expert-val" id="expEntropy">-</span>
+                </div>
+                <div class="expert-row">
+                    <span class="expert-label" data-i18n="expPoolLabel">Rakstzīmju kopas lielums</span>
+                    <span class="expert-val" id="expPoolSize">-</span>
+                </div>
+                <div class="expert-row">
+                    <span class="expert-label" data-i18n="expCombLabel">Iespējamās kombinācijas</span>
+                    <span class="expert-val" id="expCombinations">-</span>
+                </div>
+
+                <p class="expert-subtitle" data-i18n="expSpeedTitle">Uzlaušanas laiks pie dažādiem ātrumiem</p>
+                <div id="expSpeedList" class="expert-speed-list"></div>
+
+                <p class="expert-subtitle" data-i18n="expHashTitle">SHA-1 jaucējkods (aprēķināts lokāli)</p>
+                <div class="expert-hash-box">
+                    <code id="expHash" class="expert-hash">-</code>
+                </div>
+                <p class="expert-hash-note" data-i18n="expHashNote">
+                    HaveIBeenPwned pārbaudei tiek nosūtīti tikai pirmie 5 simboli (k-anonimitāte):
+                </p>
+                <div class="expert-hash-split">
+                    <span class="expert-hash-sent" id="expHashPrefix">-</span><span class="expert-hash-kept" id="expHashSuffix">-</span>
                 </div>
             </div>
-
-            <div class="char-breakdown" id="charBreakdown"></div>
-        </div>
-
-        <div class="expert-panel" id="expertPanel" style="display:none;">
-            <p class="expert-title" data-i18n="expertPanelTitle">Tehniskās detaļas</p>
-
-            <div class="expert-row">
-                <span class="expert-label" data-i18n="expEntropyLabel">Precīza entropija</span>
-                <span class="expert-val" id="expEntropy">-</span>
-            </div>
-            <div class="expert-row">
-                <span class="expert-label" data-i18n="expPoolLabel">Rakstzīmju kopas lielums</span>
-                <span class="expert-val" id="expPoolSize">-</span>
-            </div>
-            <div class="expert-row">
-                <span class="expert-label" data-i18n="expCombLabel">Iespējamās kombinācijas</span>
-                <span class="expert-val" id="expCombinations">-</span>
-            </div>
-
-            <p class="expert-subtitle" data-i18n="expSpeedTitle">Uzlaušanas laiks pie dažādiem ātrumiem</p>
-            <div id="expSpeedList" class="expert-speed-list"></div>
-
-            <p class="expert-subtitle" data-i18n="expHashTitle">SHA-1 jaucējkods (aprēķināts lokāli)</p>
-            <div class="expert-hash-box">
-                <code id="expHash" class="expert-hash">-</code>
-            </div>
-            <p class="expert-hash-note" data-i18n="expHashNote">
-                HaveIBeenPwned pārbaudei tiek nosūtīti tikai pirmie 5 simboli (k-anonimitāte):
-            </p>
-            <div class="expert-hash-split">
-                <span class="expert-hash-sent" id="expHashPrefix">-</span><span class="expert-hash-kept" id="expHashSuffix">-</span>
-            </div>
-        </div>
-
-        <div class="actions">
-
-            <button class="btn-phrase" id="phrasebtn">
-                <span data-i18n="btnPhrase">Ģenerēt viegli atceramu frāzi</span>
-                <span class="btn-badge" data-i18n="btnPhraseBadge">ieteicams</span>
-            </button>
-
-            <button class="btn-secondary" id="improvebtn" data-i18n="btnImprove">
-                Uzlabot ievadīto
-            </button>
-
-            <button class="btn-check" id="checkbtn" data-i18n="btnCheck">
-                Pārbaudīt ievadīto paroli
-            </button>
-
-            <button class="settings-link" id="settingsBtn" data-i18n="btnSettings" aria-expanded="false" aria-controls="drawer">
-                Papildu iestatījumi (garums, simboli...)
-            </button>
-        </div>
+        </section>
     </main>
 
-    <div class="print-card" id="printCard"></div>
+    <div class="print-card" id="printCard" data-clarity-mask="true"></div>
 
     <div class="popup" id="notification" data-i18n="notificationCopied" aria-live="polite" role="status">Nokopēts!</div>
 
-    <script src="valod.js"></script>
-    <script src="balss.js"></script>
-    <script src="jav.js"></script>
-    <script src="vardi_lv.js"></script>
-    <script src="passphrase.js"></script>
+    <script src="valod.js?v=12"></script>
+    <script src="balss.js?v=12"></script>
+    <script src="jav.js?v=12"></script>
+    <script src="vardi_lv.js?v=12"></script>
+    <script src="passphrase.js?v=12"></script>
 </body>
 </html>

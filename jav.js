@@ -97,13 +97,29 @@ function analyse(pwd) {
     return opts;
 }
 
+// Platā ekrānā pogas ir kreisajā kolonnā un rezultāts labajā. Šaurā ekrānā parole un pogas paliek redzamas augšā
+const wideLayout = () => window.matchMedia('(min-width: 1000px)').matches;
+
+function showResults(show) {
+    $('genMain').classList.toggle('has-result', show);
+    $('genResults').style.display = show ? 'flex' : 'none';
+    $('resultActions').style.display = show ? 'flex' : 'none';
+}
+
+function scrollToResult() {
+    if (wideLayout()) window.scrollTo({ top: 0, behavior: 'smooth' });
+    else $('passwordBox').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
 function showPassword(pwd) {
     closeDictate();
     userInput.style.display  = 'none';
     passwordEl.style.display = 'block';
     passwordEl.textContent   = pwd;
     clearBtn.style.display   = 'flex';
+    showResults(true);
     if (analyse(pwd).autoCheck) checkHIBP(pwd);
+    scrollToResult();
 }
 
 function hidePassword() {
@@ -112,7 +128,9 @@ function hidePassword() {
     userInput.value = '';
     userInput.focus();
     closeDictate();
+    lastBreach = { pwd: null, count: 0 };
     for (const el of [statsPanel, clearBtn, $('expertPanel'), $('memoryBox')]) el.style.display = 'none';
+    showResults(false);
 }
 
 function getCurrentPasswordText() {
@@ -155,7 +173,7 @@ function printPasswordCard() {
     if (!pwd) return;
     const t = getCurrentTranslations();
     const today = new Date().toLocaleDateString(currentLang === 'en' ? 'en-GB' : 'lv-LV');
-    const hint  = lastGenMode === 'phrase' && lastPhraseInfo ? `<p class="pc-hint">${phraseHint(t, s => s, '')}</p>` : '';
+    const hint  = lastGenMode === 'phrase' && lastPhraseInfo ? `<p class="pc-hint">${phraseHint(t, s => s, '.')}</p>` : '';
 
     $('printCard').innerHTML = `
         <h2>${t.printTitle}</h2>
@@ -283,7 +301,7 @@ function openDictate() {
     if (dict.status === 'error') dict.voiceLang = null;
     $('dictateBox').style.display = 'flex';
     goTo(0);
-    $('dictateBox').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    $('dictateBox').scrollIntoView({ behavior: 'smooth', block: wideLayout() ? 'nearest' : 'start' });
 }
 
 function closeDictate() {
@@ -295,10 +313,10 @@ const dictateOpen = () => $('dictateBox').style.display !== 'none';
 
 // Statistika. Rakstzīmju kopas lielums R un entropija E = L × log2(R)
 const CHAR_TYPES = [
-    { re: /[a-z]/g,         size: 26, key: 'charLower',   color: '#5865F2' },
-    { re: /[A-Z]/g,         size: 26, key: 'charUpper',   color: GREEN },
-    { re: /[0-9]/g,         size: 10, key: 'charNumbers', color: ORANGE },
-    { re: /[^A-Za-z0-9]/g,  size: 32, key: 'charSymbols', color: RED },
+    { re: /[a-z]/g,         size: 26 },
+    { re: /[A-Z]/g,         size: 26 },
+    { re: /[0-9]/g,         size: 10 },
+    { re: /[^A-Za-z0-9]/g,  size: 32 },
 ];
 
 function charCounts(pwd) {
@@ -345,7 +363,6 @@ function setStrength(label, color, time, timeColor, explain, width) {
 
 function updateStats(pwd) {
     const t = getCurrentTranslations();
-    const counts = charCounts(pwd);
     let entropy = calcEntropy(poolSize(pwd) || 26, pwd.length);
 
     if (USE_WORD_ENTROPY && lastGenMode === 'phrase' && typeof lastPhraseEntropy === 'number') {
@@ -368,13 +385,91 @@ function updateStats(pwd) {
         dot.className = 'randomness-dot' + (i < filled ? ` filled ${tone}` : '');
     });
 
-    $('charBreakdown').innerHTML = CHAR_TYPES.map((c, i) => counts[i] ? `<div class="char-pill">
-            <span class="char-pill-dot" style="background:${c.color}"></span>
-            <span>${t[c.key]}</span>
-            <span class="char-pill-count">${counts[i]}</span>
-        </div>` : '').join('');
-
+    applyPatternCap(pwd, entropy);
     applyBreachOverride(pwd);
+    renderWhy(pwd);
+}
+
+// Paredzami elementi paroles pārbaudē. Ģenerētās paroles ir nejaušas, tāpēc tās nepārbauda
+const COMMON_WORDS = ['password', 'parole', 'parol', 'passw', 'qwerty', 'admin', 'welcome', 'iloveyou', 'letmein',
+    'sveiki', 'labdien', 'latvija', 'riga', 'mila', 'test', 'login', 'user', 'abc', 'monkey', 'dragon', 'football', 'sunshine'];
+const KEYBOARD_ROWS = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm', '1234567890'];
+
+function findPatterns(pwd) {
+    const low = pwd.toLowerCase();
+    const found = [];
+    const year = pwd.match(/(19[3-9]\d|20[0-3]\d)/);
+    if (year) found.push(['patYear', year[0]]);
+    const word = COMMON_WORDS.find(w => low.includes(w));
+    if (word) found.push(['patCommon', word]);
+    for (let i = 0; i + 3 <= low.length; i++) {
+        const a = low.charCodeAt(i), b = low.charCodeAt(i + 1), c = low.charCodeAt(i + 2);
+        const part = low.slice(i, i + 3);
+        const alnum = /^[a-z0-9]{3}$/.test(part);
+        if (alnum && ((b - a === 1 && c - b === 1) || (a - b === 1 && b - c === 1)) || KEYBOARD_ROWS.some(r => r.includes(part) && /^[a-z]{3}$/.test(part))) {
+            if (!year || !year[0].includes(part)) { found.push(['patSequence', pwd.slice(i, i + 3)]); break; }
+        }
+    }
+    const rep = pwd.match(/(.)\1\1/);
+    if (rep) found.push(['patRepeat', rep[0]]);
+    if (/^[A-Za-zĀ-žĀČĒĢĪĶĻŅŠŪŽāčēģīķļņšūž]{3,}[0-9]{1,6}[^A-Za-z0-9]{0,2}$/.test(pwd)) found.push(['patWordDigits', '']);
+    return found;
+}
+
+// Ja parolē ir paredzami elementi, tā nevar būt stiprāka par vidēju
+function applyPatternCap(pwd, entropy) {
+    if (lastGenMode !== 'checked' || !findPatterns(pwd).length || entropy < 40) return;
+    const t = getCurrentTranslations();
+    const weak = pwd.length < 12;
+    setStrength(weak ? t.strengthWeak : t.strengthMedium, weak ? RED : ORANGE, t.patternTime, weak ? RED : ORANGE,
+        t.explainPattern, weak ? '20%' : '50%');
+    $('randomScale').querySelectorAll('.randomness-dot').forEach((dot, i) => {
+        dot.className = 'randomness-dot' + (i < (weak ? 1 : 2) ? ` filled ${weak ? 'weak' : 'medium'}` : '');
+    });
+}
+
+function whyReasons(pwd, t) {
+    const list = [];
+    const add = (kind, text) => list.push({ kind, text });
+    const fill = (s, v) => s.replace('{n}', v);
+    const len = pwd.length;
+    const counts = charCounts(pwd);
+    const types = counts.filter(Boolean).length;
+
+    if (lastGenMode === 'phrase') add('good', t.whyPhrase);
+    if (lastGenMode === 'random') add('good', t.whyRandom);
+    if (lastGenMode === 'improved') add('good', t.whyImproved);
+
+    if (len >= 15) add('good', fill(t.whyLongOk, len));
+    else if (len >= 12) add('warn', fill(t.whyLongMid, len));
+    else add('bad', fill(t.whyShort, len));
+
+    if (types >= 3) add('good', t.whyMixOk);
+    else if (types === 2) add('warn', t.whyMixTwo);
+    else add('bad', t.whyMixOne[counts.findIndex(Boolean)]);
+
+    if (lastGenMode === 'checked') {
+        for (const [key, v] of findPatterns(pwd)) add('bad', fill(t[key], escapeHTML(v)));
+    }
+
+    if (lastBreach.pwd === pwd) {
+        if (lastBreach.count > 0) add('bad', fill(t.whyBreached, lastBreach.count.toLocaleString()));
+        else add('good', t.whyNotBreached);
+    }
+
+    if (lastGenMode === 'checked') add('tip', t.whyTipPersonal);
+    add('tip', t.whyTipUnique);
+    return list;
+}
+
+function renderWhy(pwd) {
+    const t = getCurrentTranslations();
+    const reasons = whyReasons(pwd, t);
+    const bad = reasons.some(r => r.kind === 'bad');
+    $('whyTitle').textContent = bad ? t.whyTitleBad : t.whyTitleGood;
+    const icon = { good: '✓', bad: '✕', warn: '!', tip: 'i' };
+    $('whyList').innerHTML = reasons.map(r =>
+        `<li class="why-item ${r.kind}"><span class="why-icon" aria-hidden="true">${icon[r.kind]}</span><span>${r.text}</span></li>`).join('');
 }
 
 // Noplūdēs atrasta parole vienmēr ir vāja
@@ -473,6 +568,7 @@ async function checkHIBPRaw(pwd) {
 
         lastBreach = { pwd, count: found };
         if (found > 0) applyBreachOverride(pwd);
+        if (getCurrentPasswordText() === pwd && getOpts().showStats) renderWhy(pwd);
         hibpEl.textContent = found > 0 ? `${t.hibpFound} (${found.toLocaleString()}×)` : t.hibpSafe;
         hibpEl.style.color = found > 0 ? RED : GREEN;
     } catch {

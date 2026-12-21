@@ -407,32 +407,6 @@ h1 {
     font-weight: 700;
     color: var(--text-bright);
 }
-.char-breakdown {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-}
-
-.char-pill {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    background: var(--bg-dark);
-    border-radius: 8px;
-    padding: 6px 12px;
-    font-size: 14px;
-    font-weight: 600;
-}
-.char-pill-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-}
-.char-pill-count {
-    color: var(--text-muted);
-    font-weight: 400;
-}
-
 /* Darbības pogas */
 .actions {
     display: flex;
@@ -930,6 +904,8 @@ h1 {
 
 .print-card { display: none; }
 
+/* Kartīte ir apmēram pastkartes lielumā (95 mm plata), ar pārtrauktu līniju, pa kuru to var izgriezt */
+@page { margin: 12mm; }
 @media print {
     body > *:not(.print-card) { display: none !important; }
     body { background: #fff !important; }
@@ -937,28 +913,124 @@ h1 {
 
     .print-card {
         display: block !important;
+        box-sizing: border-box;
+        width: 95mm;
         color: #000;
         background: #fff;
         font-family: Arial, sans-serif;
-        border: 2px dashed #000;
-        border-radius: 12px;
-        padding: 28px 32px;
-        max-width: 640px;
-        margin: 20px auto;
+        border: 1.5px dashed #000;
+        border-radius: 3mm;
+        padding: 5mm 6mm;
+        margin: 0;
+        break-inside: avoid;
     }
-    .print-card h2 { font-size: 28px; margin: 0 0 18px; }
-    .pc-label { font-size: 16px; margin: 14px 0 6px; }
-    .pc-line { border-bottom: 1px solid #000; height: 28px; }
+    .print-card h2 { font-size: 14pt; margin: 0 0 3mm; }
+    .pc-label { font-size: 10pt; margin: 3mm 0 1.5mm; }
+    .pc-line { border-bottom: 1px solid #000; height: 6mm; }
     .pc-password {
         font-family: 'Courier New', monospace;
-        font-size: 28px;
+        font-size: 13pt;
         font-weight: 700;
-        letter-spacing: 0.08em;
+        letter-spacing: 0.02em;
         word-break: break-all;
-        padding: 10px 12px;
+        padding: 2mm 2.5mm;
         border: 1px solid #000;
-        border-radius: 8px;
+        border-radius: 2mm;
     }
-    .pc-hint { font-size: 16px; font-style: italic; margin: 10px 0 0; }
-    .pc-tips { font-size: 15px; margin: 18px 0 0; padding-left: 20px; line-height: 1.6; }
+    .pc-hint { font-size: 10pt; font-style: italic; margin: 2mm 0 0; }
+    .pc-tips { font-size: 9.5pt; margin: 3mm 0 0; padding-left: 4mm; line-height: 1.4; }
 }
+
+/* Divas kolonnas. Kreisajā pogas, labajā rezultāts, lai nav jāritina */
+.gen-controls,
+.gen-results {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    min-width: 0;
+}
+.gen-controls { align-items: center; }
+.gen-results { animation: fadeUp 0.3s ease; }
+
+@media (min-width: 1000px) {
+    main.has-result {
+        max-width: 1180px;
+        display: grid;
+        grid-template-columns: minmax(0, 470px) minmax(0, 1fr);
+        align-items: start;
+        column-gap: 36px;
+    }
+    main.has-result .gen-controls {
+        position: sticky;
+        top: 20px;
+    }
+    main.has-result h1 { font-size: 32px; }
+}
+
+.password-box { scroll-margin-top: 16px; }
+
+.actions-row {
+    display: flex;
+    gap: 10px;
+    width: 100%;
+}
+.actions-row > button { flex: 1; }
+.actions-row .btn-print {
+    align-self: stretch;
+    padding: 14px;
+    font-size: 15px;
+}
+@media (max-width: 360px) {
+    .actions-row { flex-direction: column; }
+}
+
+/* Paskaidrojums, kāpēc parole ir droša vai vāja */
+.why-box {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.why-title {
+    text-align: left;
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--text-bright);
+    margin: 4px 0 0;
+}
+.why-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.why-item {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    background: var(--bg-dark);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--text);
+    text-align: left;
+}
+.why-icon {
+    flex: 0 0 26px;
+    height: 26px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 15px;
+    color: #fff;
+    margin-top: 1px;
+}
+.why-item.good .why-icon { background: var(--green); }
+.why-item.bad  .why-icon { background: var(--red, #ED4245); }
+.why-item.warn .why-icon { background: var(--orange, #C8650A); }
+.why-item.tip  .why-icon { background: var(--primary); }
