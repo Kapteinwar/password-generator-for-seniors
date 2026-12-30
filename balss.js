@@ -8,7 +8,7 @@ const Balss = (() => {
     };
     const ORT_BASE  = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.18.0/dist/';
     const PHONEMIZE = 'https://cdn.jsdelivr.net/npm/@diffusionstudio/piper-wasm@1.0.0/build/piper_phonemize';
-    const PAUSE = 0.35;        // sekundes starp daļām, piemēram, „mazais … es … kā saule“
+    const CALMER = 0.5;        // mazāk nejaušības runā, lai vārdi katrreiz skan vienādi un skaidrāk
     const SLOWER = 1.15;       // lēnāka un skaidrāka runa
 
     const voices = {};
@@ -52,12 +52,24 @@ const Balss = (() => {
         await Promise.all([loadScript(ORT_BASE + 'ort.min.js'), loadScript(PHONEMIZE + '.js')]);
         ort.env.wasm.wasmPaths = ORT_BASE;
         ort.env.wasm.numThreads = 1;
+        await newPhonemizer();
+    }
+
+    // Izrunas bibliotēka pēc apmēram 150 izsaukumiem nobrūk, tāpēc to laikus izveido no jauna
+    const MAX_CALLS = 100;
+    let calls = 0;
+
+    async function newPhonemizer() {
         phonemizer = await createPiperPhonemize({
             print: line => lines?.push(line),
             printErr: line => lines?.push(line),
             locateFile: f => f.endsWith('.wasm') ? PHONEMIZE + '.wasm' : f.endsWith('.data') ? PHONEMIZE + '.data' : f
         });
+        calls = 0;
     }
+
+    // Izlabo eSpeak kļūdas, piemēram, lieku svītru vārdā „zvaigznīte“ un dubultus garumus
+    const cleanPhonemes = p => [...p.join('').replace(/-/g, '').replace(/ːː+/g, 'ː').replace(/lː/g, 'l').replace(/ieː/g, 'ie')];
 
     let engine = null;
 
@@ -76,7 +88,8 @@ const Balss = (() => {
     }
 
     // Teksts uz fonēmām ar eSpeak, tad uz modeļa numuriem pēc modeļa paša tabulas
-    function phonemeIds(text, config) {
+    async function phonemeIds(text, config) {
+        if (calls++ >= MAX_CALLS) await newPhonemizer();
         lines = [];
         phonemizer.callMain(['-l', config.espeak.voice, '--input', JSON.stringify([{ text }]), '--espeak_data', '/espeak-ng-data']);
         const line = lines.find(l => l.includes('{"phoneme_ids"'));
@@ -85,18 +98,18 @@ const Balss = (() => {
         const { phonemes } = JSON.parse(line.slice(line.indexOf('{"phoneme_ids"')));
         const map = config.phoneme_id_map;
         const ids = [...map['^'], ...map['_']];
-        for (const p of phonemes) if (map[p]) ids.push(...map[p], ...map['_']);
+        for (const p of cleanPhonemes(phonemes)) if (map[p]) ids.push(...map[p], ...map['_']);
         ids.push(...map['$']);
         return ids;
     }
 
     async function speak(text, { config, session }) {
-        const ids = phonemeIds(text, config);
+        const ids = await phonemeIds(text, config);
         const { noise_scale, length_scale, noise_w } = config.inference;
         const feeds = {
             input: new ort.Tensor('int64', BigInt64Array.from(ids, BigInt), [1, ids.length]),
             input_lengths: new ort.Tensor('int64', BigInt64Array.from([ids.length], BigInt), [1]),
-            scales: new ort.Tensor('float32', Float32Array.from([noise_scale, length_scale * SLOWER, noise_w]), [3])
+            scales: new ort.Tensor('float32', Float32Array.from([noise_scale * CALMER, length_scale * SLOWER, noise_w * CALMER]), [3])
         };
         if (Object.keys(config.speaker_id_map || {}).length) feeds.sid = new ort.Tensor('int64', BigInt64Array.from([0n]), [1]);
         return (await session.run(feeds)).output.data;
@@ -122,20 +135,12 @@ const Balss = (() => {
         return new Blob([view], { type: 'audio/wav' });
     }
 
-    // Katru daļu runā atsevišķi un starp tām liek pauzi, lai burts nesaplūst ar pārējo
+    // Visu zīmi runā vienā teikumā, jo modelis mācīts uz teikumiem un atrautas zilbes izrunā neskaidri
     function clip(lang, text) {
         const key = lang + '|' + text;
         if (!clips.has(key)) {
             const p = load(lang).then(async voice => {
-                const rate = voice.config.audio.sample_rate;
-                const gap = new Float32Array(Math.round(rate * PAUSE));
-                const pieces = [];
-                for (const part of text.split('.').map(s => s.trim()).filter(Boolean)) {
-                    pieces.push(await speakQueued(part, voice), gap);
-                }
-                const pcm = new Float32Array(pieces.reduce((n, a) => n + a.length, 0));
-                pieces.reduce((o, a) => (pcm.set(a, o), o + a.length), 0);
-                return URL.createObjectURL(toWav(pcm, rate));
+                return URL.createObjectURL(toWav(await speakQueued(text, voice), voice.config.audio.sample_rate));
             });
             p.catch(() => clips.delete(key));
             clips.set(key, p);

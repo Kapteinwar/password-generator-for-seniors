@@ -81,7 +81,7 @@ function improveUserPassword(text) {
     const parts = [base];
     const pool  = getWordPool(currentLang);
     while (phraseLength(parts, opts) < +lengthEl.value && parts.length < 5) {
-        parts.push(capitalize(randomFrom(pool)));
+        parts.push(wordCase(randomFrom(pool), opts));
     }
     return joinPhrase(parts, opts).phrase;
 }
@@ -93,6 +93,7 @@ function analyse(pwd) {
     if (opts.showStats) updateStats(pwd);
     updateExpertPanel(pwd, opts.expertMode);
     renderMemoryBox(pwd);
+    renderHibp();
     if (dictateOpen() && dict.pwd === pwd) renderDictate();
     return opts;
 }
@@ -103,7 +104,17 @@ const wideLayout = () => window.matchMedia('(min-width: 1000px)').matches;
 function showResults(show) {
     $('genMain').classList.toggle('has-result', show);
     $('genResults').style.display = show ? 'flex' : 'none';
-    $('resultActions').style.display = show ? 'flex' : 'none';
+    updateButtons();
+}
+
+// Rāda tikai tās pogas, kas dotajā brīdī noder
+function updateButtons() {
+    const result = passwordEl.style.display !== 'none';
+    const typed  = userInput.value.trim() !== '';
+    $('checkbtn').style.display   = result ? 'none' : '';
+    $('againbtn').style.display   = result ? '' : 'none';
+    $('improvebtn').style.display = typed ? '' : 'none';
+    $('inputHint').style.display  = result ? 'none' : '';
 }
 
 function scrollToResult() {
@@ -118,20 +129,35 @@ function showPassword(pwd) {
     passwordEl.textContent   = pwd;
     clearBtn.style.display   = 'flex';
     showResults(true);
-    if (analyse(pwd).autoCheck) checkHIBP(pwd);
+    startBreachCheck(pwd);
     scrollToResult();
 }
 
-function hidePassword() {
+function clearPassword() {
     passwordEl.style.display = 'none';
+    passwordEl.textContent   = '';
     userInput.style.display  = 'block';
     userInput.value = '';
-    userInput.focus();
     closeDictate();
     lastBreach = { pwd: null, count: 0 };
     for (const el of [statsPanel, clearBtn, $('expertPanel'), $('memoryBox')]) el.style.display = 'none';
     showResults(false);
+    dict.pwd = '';
+    for (const id of ['printCard', 'whyList', 'memoryText']) $(id).innerHTML = '';
 }
+
+function hidePassword() {
+    clearPassword();
+    userInput.focus();
+}
+
+// Aizejot no lapas, viss ievadītais tiek izdzēsts, lai to neredzētu nākamais datora lietotājs
+function forgetAll() {
+    clearPassword();
+    $('customWords').value = '';
+}
+window.addEventListener('pagehide', forgetAll);
+window.addEventListener('pageshow', e => { if (e.persisted) forgetAll(); });
 
 function getCurrentPasswordText() {
     return passwordEl.style.display !== 'none' && passwordEl.textContent || null;
@@ -161,7 +187,7 @@ function renderMemoryBox(pwd) {
 
     if (lastGenMode === 'phrase' && lastPhraseInfo) {
         text.innerHTML = phraseHint(t, s => `<strong>${s}</strong>`, '.') +
-            `<br><span class="memory-sub">${t.memHintSep}</span>`;
+            `<br><span class="memory-sub">${[lastPhraseInfo.symbols && t.memHintSym, lastPhraseInfo.upper && t.memHintUpper].filter(Boolean).join(' ')}</span>`;
     } else {
         text.textContent = lastGenMode === 'improved' ? t.memHintImproved : t.memHintOther;
     }
@@ -214,11 +240,11 @@ function describeChar(c, t) {
         const word  = t.letterWords[low];
         return {
             label: (upper ? t.dictUpper : t.dictLower) + (word ? `, ${t.dictAs} ${word}` : ''),
-            say:   `${upper ? t.dictSayUpper : t.dictSayLower}. ${t.letterNames[low] || c}.` + (word ? ` ${t.dictAs} ${word}.` : '')
+            say:   `${upper ? t.dictSayUpper : t.dictSayLower} ${t.letterNames[low] || c}` + (word ? `, ${t.dictAs} ${word}.` : '.')
         };
     }
     const label = /[0-9]/.test(c) ? t.dictDigit : t.symbolNames[c] || t.dictSymbol;
-    return { label, say: /[0-9]/.test(c) ? `${label}. ${c}.` : label };
+    return { label, say: /[0-9]/.test(c) ? `${label} ${c}.` : `${label}.` };
 }
 
 function speak(c, onEnd) {
@@ -242,6 +268,7 @@ function stopAuto() {
 }
 
 function renderDictate(note) {
+    if (!dict.pwd) return;
     const t = getCurrentTranslations();
     const c = dict.pwd[dict.i];
     if (dict.voiceLang !== currentLang) startVoice();
@@ -436,7 +463,7 @@ function whyReasons(pwd, t) {
     const counts = charCounts(pwd);
     const types = counts.filter(Boolean).length;
 
-    if (lastGenMode === 'phrase') add('good', t.whyPhrase);
+    if (lastGenMode === 'phrase') lastPhraseInfo?.own ? add('warn', t.whyPhraseOwn) : add('good', t.whyPhrase);
     if (lastGenMode === 'random') add('good', t.whyRandom);
     if (lastGenMode === 'improved') add('good', t.whyImproved);
 
@@ -544,11 +571,26 @@ function debounce(fn, delay) {
     };
 }
 
-async function checkHIBPRaw(pwd) {
-    const hibpEl = $('hibpText');
+// Noplūžu lauciņš vienmēr rāda tikai šīs paroles stāvokli (off, wait, done vai error)
+let hibpState = 'off';
+
+function renderHibp() {
     const t = getCurrentTranslations();
-    hibpEl.textContent = '...';
-    hibpEl.style.color = 'var(--text)';
+    const n = lastBreach.count;
+    const [text, color] = {
+        off:   [t.hibpOff, 'var(--text)'],
+        wait:  ['...', 'var(--text)'],
+        done:  n > 0 ? [`${t.hibpFound} (${n.toLocaleString()}×)`, RED] : [t.hibpSafe, GREEN],
+        error: [t.hibpError, ORANGE],
+    }[hibpState];
+    $('hibpText').textContent = text;
+    $('hibpText').style.color = color;
+}
+
+async function checkHIBPRaw(pwd) {
+    // Ja pa to laiku parole nomainīta vai pārbaude izslēgta, atbildi neizmanto
+    const current = () => getCurrentPasswordText() === pwd && getOpts().autoCheck;
+    if (!current()) return;
 
     try {
         const buf    = await crypto.subtle.digest('SHA-1', new TextEncoder().encode(pwd));
@@ -565,19 +607,33 @@ async function checkHIBPRaw(pwd) {
             const [ls, cnt] = line.trim().split(':');
             if (ls === suffix) { found = parseInt(cnt, 10); break; }
         }
+        if (!current()) return;
 
         lastBreach = { pwd, count: found };
+        hibpState = 'done';
         if (found > 0) applyBreachOverride(pwd);
-        if (getCurrentPasswordText() === pwd && getOpts().showStats) renderWhy(pwd);
-        hibpEl.textContent = found > 0 ? `${t.hibpFound} (${found.toLocaleString()}×)` : t.hibpSafe;
-        hibpEl.style.color = found > 0 ? RED : GREEN;
+        if (getOpts().showStats) renderWhy(pwd);
     } catch {
-        hibpEl.textContent = t.hibpError;
-        hibpEl.style.color = ORANGE;
+        if (!current()) return;
+        hibpState = 'error';
     }
+    renderHibp();
 }
 
 const checkHIBP = debounce(checkHIBPRaw, 400);
+
+function startBreachCheck(pwd) {
+    const on = getOpts().autoCheck;
+    lastBreach = { pwd: null, count: 0 };
+    hibpState = on ? 'wait' : 'off';
+    analyse(pwd);
+    if (on) checkHIBP(pwd);
+}
+
+// Slēdzis iedarbojas uzreiz arī uz jau redzamo paroli
+$('autoCheck').addEventListener('change', () => {
+    if (passwordEl.style.display !== 'none' && passwordEl.textContent) startBreachCheck(passwordEl.textContent);
+});
 
 // Kopēšana
 const CHECK_ICON = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
@@ -609,7 +665,43 @@ function setDrawer(open) {
 $('settingsBtn').addEventListener('click', () => setDrawer(true));
 $('drawerClose').addEventListener('click', () => setDrawer(false));
 $('drawerOverlay').addEventListener('click', () => setDrawer(false));
-lengthEl.addEventListener('input', () => { $('lengthDisplay').textContent = lengthEl.value; });
+
+// Iestatījumi, kas izvēlētajam paroles veidam neko nemaina, ir izslēgti, un blakus ir paskaidrojums
+const CHAR_KINDS = ['useUpper', 'useLower', 'useNumbers', 'useSymbols'];
+
+function setLocked(id, locked) {
+    $(id).disabled = locked;
+    ($(id).closest('.toggle-row') || $(id)).classList.toggle('locked', locked);
+    $(`note_${id}`).style.display = locked ? 'block' : 'none';
+}
+
+function syncSettings() {
+    const words = !$('forceSimple').checked;
+    $('wordsSection').style.display  = words ? 'flex' : 'none';
+    $('lengthSection').style.display = words ? 'none' : 'flex';
+    $('wordsDisplay').textContent  = $('wordCount').value;
+    $('lengthDisplay').textContent = lengthEl.value;
+    if (words) $('useLower').checked = true;
+    setLocked('useLower', words);
+    setLocked('noAmbiguous', words);
+    setLocked('customWords', !words);
+    $('note_useSymbols').style.display = 'none';
+}
+
+['typeWords', 'forceSimple'].forEach(id => $(id).addEventListener('change', syncSettings));
+[lengthEl, $('wordCount')].forEach(el => el.addEventListener('input', syncSettings));
+CHAR_KINDS.forEach(id => $(id).addEventListener('change', e => {
+    const last = !CHAR_KINDS.some(k => $(k).checked);
+    if (last) e.target.checked = true;
+    $('note_useSymbols').style.display = last ? 'block' : 'none';
+}));
+window.addEventListener('pageshow', syncSettings);
+syncSettings();
+
+$('drawerCreate').addEventListener('click', () => {
+    setDrawer(false);
+    $('phrasebtn').click();
+});
 
 // Pogas
 $('improvebtn').addEventListener('click', () => {
@@ -627,6 +719,7 @@ $('checkbtn').addEventListener('click', () => {
 });
 
 $('phrasebtn').addEventListener('click', () => {
+    userInput.value = '';
     if (getOpts().forceSimple) {
         lastGenMode = 'random';
         showPassword(generatePassword());
@@ -635,6 +728,8 @@ $('phrasebtn').addEventListener('click', () => {
     }
 });
 
+userInput.addEventListener('input', updateButtons);
+$('againbtn').addEventListener('click', hidePassword);
 userInput.addEventListener('keypress', e => { if (e.key === 'Enter') $('checkbtn').click(); });
 copyBtn.addEventListener('click', copyPassword);
 $('printBtn').addEventListener('click', printPasswordCard);

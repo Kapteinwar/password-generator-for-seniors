@@ -460,43 +460,20 @@ h1 {
     line-height: 1.4;
 }
 
-/* Galvenā poga frāzei */
+/* Galvenā poga */
 .btn-phrase {
     width: 100%;
-    background: linear-gradient(135deg, #5865F2 0%, #7B61FF 100%);
+    background: #4752C4;
     color: white;
-    border: none;
-    border-radius: 16px;
-    padding: 22px 24px;
-    font-size: 19px;
-    font-weight: 800;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    box-shadow: 0 6px 24px rgba(88,101,242,0.4);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    position: relative;
-}
-
-.btn-phrase:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 30px rgba(88,101,242,0.5);
-}
-
-.btn-phrase:active { transform: translateY(0); }
-
-.btn-badge {
-    background: rgba(255,255,255,0.25);
-    font-size: 11px;
+    border: 2px solid #4752C4;
+    border-radius: 12px;
+    padding: 16px 20px;
+    font-size: 17px;
     font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    padding: 3px 9px;
-    border-radius: 999px;
-    margin-left: 4px;
+    cursor: pointer;
+    transition: background 0.2s ease;
 }
+.btn-phrase:hover { background: #3C45A5; }
 
 /* Otršķirīgās pogas */
 
@@ -539,8 +516,12 @@ h1 {
     color: white;
 }
 .settings-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
     background: var(--bg-gray);
-    border: 1px solid var(--bg-light);
+    border: 2px solid var(--text-muted);
     border-radius: 12px;
     color: var(--text);
     font-size: 15px;
@@ -550,6 +531,12 @@ h1 {
     text-align: center;
     transition: all 0.2s ease;
     width: 100%;
+}
+
+.btn-phrase:focus-visible, .settings-link:focus-visible,
+.toggle-switch input:focus-visible + .toggle-track, .type-option:focus-within {
+    outline: 3px solid var(--primary-text);
+    outline-offset: 2px;
 }
 
 .settings-link:hover {
@@ -1034,3 +1021,42 @@ h1 {
 .why-item.bad  .why-icon { background: var(--red, #ED4245); }
 .why-item.warn .why-icon { background: var(--orange, #C8650A); }
 .why-item.tip  .why-icon { background: var(--primary); }
+
+/* Iestatījumi. Paroles veids, izslēgtie slēdži un poga beigās */
+.type-options { display: flex; flex-direction: column; gap: 8px; }
+.type-option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border: 2px solid var(--bg-lighter);
+    border-radius: 12px;
+    cursor: pointer;
+    color: var(--text-bright);
+    font-size: 16px;
+}
+.type-option:has(input:checked) { border-color: var(--primary); }
+.type-option input { width: 20px; height: 20px; margin: 0; accent-color: var(--primary); flex: none; }
+.type-option small { display: block; font-size: 14px; color: var(--text); margin-top: 2px; }
+.toggle-row { gap: 12px; }
+.toggle-switch { flex: none; }
+.toggle-row.locked .toggle-label, .toggle-row.locked .toggle-switch, .drawer-input:disabled { opacity: 0.5; }
+.toggle-row.locked .toggle-switch, .drawer-input:disabled { cursor: not-allowed; }
+.setting-note {
+    margin: -4px 0 0;
+    padding: 8px 12px;
+    border-left: 3px solid var(--primary);
+    background: var(--bg-dark);
+    border-radius: 0 8px 8px 0;
+    font-size: 15px;
+    line-height: 1.4;
+    color: var(--text);
+}
+.drawer-footer {
+    position: sticky;
+    bottom: -30px;
+    background: var(--bg-darker);
+    margin-bottom: -30px;
+    padding: 12px 0 18px;
+    margin-top: auto;
+}

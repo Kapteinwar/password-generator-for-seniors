@@ -47,6 +47,11 @@ function addUnique(words, pool, limit) {
     }
 }
 
+// Burtu lielums pēc iestatījumiem. Mazie burti frāzē ir vienmēr
+function wordCase(w, opts) {
+    return opts.useUpper ? capitalize(w) : w.toLowerCase();
+}
+
 // Frāzes garums ar simboliem un cipariem
 function phraseLength(parts, opts) {
     return parts.join('').length + (opts.useSymbols ? parts.length - 1 : 0) +
@@ -63,15 +68,19 @@ function joinPhrase(parts, opts) {
 // Saliek frāzi. fixedCount ir lietotāja vārdu skaits, tie nedod nejaušību
 function buildPhrase(words, pool, fixedCount) {
     const opts = getOpts();
-    const ws = words.slice();
+    let ws = words.slice();
+    addUnique(ws, pool, +$('wordCount').value);
 
-    while (phraseLength(ws, opts) < +lengthEl.value && ws.length < 6) {
-        const w = randomFrom(pool);
-        if (!ws.includes(w)) ws.push(w);
+    // Ja sanāca īsi vārdi, izvēlas citus, lai būtu vismaz 15 zīmes
+    for (let i = 0; i < 50 && phraseLength(ws, opts) < 15 && ws.length > fixedCount; i++) {
+        const count = ws.length;
+        ws = ws.slice(0, fixedCount);
+        addUnique(ws, pool, count);
     }
 
-    const { phrase, digits, endSym } = joinPhrase(ws.map(w => capitalize(cleanLatvian(w))), opts);
-    lastPhraseInfo = { words: ws.map(w => w.toLowerCase()), digits, endSym };
+    const { phrase, digits, endSym } = joinPhrase(ws.map(w => wordCase(cleanLatvian(w), opts)), opts);
+    lastPhraseInfo = { words: ws.map(w => w.toLowerCase()), digits, endSym, own: fixedCount > 0,
+        symbols: opts.useSymbols, upper: opts.useUpper };
 
     let bits = Math.max(0, ws.length - fixedCount) * Math.log2(pool.length);
     if (opts.useSymbols) bits += (ws.length - 1) * Math.log2(FRASE_SYMBOLS.length) + Math.log2(END_SYMBOLS.length);
@@ -82,30 +91,27 @@ function buildPhrase(words, pool, fixedCount) {
 }
 
 // Latviešu frāze, pašu vārdi ir prioritāri
-function generatePhraseLV(seedWord) {
-    const custom = getCustomWords();
-    const words = custom.length ? custom : seedWord ? [seedWord] : [];
+function generatePhraseLV() {
+    const words = getCustomWords();
     const fixedCount = words.length;
     addUnique(words, LV_WORDS, 3);
     return buildPhrase(words, LV_WORDS, fixedCount);
 }
 
 // Angļu frāze ar Datamuse sinonīmiem vai rezerves vārdiem
-async function generatePhraseEN(seedWord) {
+async function generatePhraseEN() {
     let words = getCustomWords().map(w => w.toLowerCase());
-    let fixedCount = words.length;
+    const fixedCount = words.length;
 
     if (!words.length) {
         try {
-            const query = encodeURIComponent(seedWord ? seedWord.toLowerCase() : randomFrom(EN_WORDS));
+            const query = encodeURIComponent(randomFrom(EN_WORDS));
             const response = await fetch(`https://api.datamuse.com/words?rel_syn=${query}&max=25`);
             if (!response.ok) throw new Error('API error');
 
             const suitable = (await response.json())
                 .map(w => w.word)
                 .filter(w => w.length >= 3 && w.length <= 9 && !w.includes(' '));
-
-            if (seedWord) { words.push(seedWord.toLowerCase()); fixedCount = 1; }
 
             while (words.length < 3 && suitable.length > 0) {
                 const w = suitable.splice(secureRandom(suitable.length), 1)[0];
@@ -122,7 +128,6 @@ async function generatePhraseEN(seedWord) {
 
 async function generatePassphrase() {
     lastGenMode = 'phrase';
-    const seedWord = userInput.value.trim() || null;
 
     if (currentLang === 'en') {
         userInput.style.display = 'none';
@@ -130,5 +135,5 @@ async function generatePassphrase() {
         passwordEl.textContent = getCurrentTranslations().generating;
     }
 
-    showPassword(currentLang === 'en' ? await generatePhraseEN(seedWord) : generatePhraseLV(seedWord));
+    showPassword(currentLang === 'en' ? await generatePhraseEN() : generatePhraseLV());
 }

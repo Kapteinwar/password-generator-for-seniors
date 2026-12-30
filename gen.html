@@ -7,13 +7,13 @@
     <meta name="description" content="Izveido drošu, viegli atceramu paroles frāzi vai pārbaudi savu paroli. Darbojas pārlūkā, paroles netiek saglabātas.">
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 110%22%3E%3Cpath d=%22M50 4 L94 20 V54 C94 82 74 100 50 108 C26 100 6 82 6 54 V20 Z%22 fill=%22%235865F2%22/%3E%3Cpath d=%22M34 54 l11 11 l22 -24%22 stroke=%22white%22 stroke-width=%229%22 fill=%22none%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E">
 
-    <script src="theme.js?v=12"></script>
+    <script src="theme.js?v=18"></script>
 
-    <script src="analitika.js?v=12"></script>
+    <script src="analitika.js?v=18"></script>
 
-    <link rel="stylesheet" href="main.css?v=12">
-    <link rel="stylesheet" href="style.css?v=12">
-    <link rel="stylesheet" href="parol.css?v=12">
+    <link rel="stylesheet" href="main.css?v=18">
+    <link rel="stylesheet" href="style.css?v=18">
+    <link rel="stylesheet" href="parol.css?v=18">
 </head>
 <body>
 
@@ -44,6 +44,30 @@
         </div>
 
         <div class="drawer-section">
+            <p class="drawer-section-title" id="lbl_type" data-i18n="drawerType">Kādu paroli veidot</p>
+            <div class="type-options" role="radiogroup" aria-labelledby="lbl_type">
+                <label class="type-option">
+                    <input type="radio" name="pwdType" id="typeWords" checked>
+                    <span><b data-i18n="typeWords">No vārdiem</b><small data-i18n="typeWordsHint">Vieglāk atcerēties</small></span>
+                </label>
+                <label class="type-option">
+                    <input type="radio" name="pwdType" id="forceSimple">
+                    <span><b data-i18n="typeRandom">No nejaušām zīmēm</b><small data-i18n="typeRandomHint">Labāk pierakstīt</small></span>
+                </label>
+            </div>
+        </div>
+
+        <div class="drawer-section" id="wordsSection">
+            <p class="drawer-section-title" id="lbl_words" data-i18n="drawerWords">Vārdu skaits parolē</p>
+            <div class="slider-row">
+                <span class="slider-min">3</span>
+                <input type="range" min="3" max="6" value="3" id="wordCount" class="slider" aria-labelledby="lbl_words">
+                <span class="slider-max">6</span>
+                <span class="slider-badge" id="wordsDisplay">3</span>
+            </div>
+        </div>
+
+        <div class="drawer-section" id="lengthSection" style="display:none;">
             <p class="drawer-section-title" id="lbl_length" data-i18n="drawerLength">Paroles garums</p>
             <div class="slider-row">
                 <span class="slider-min">8</span>
@@ -69,6 +93,7 @@
                     <span class="toggle-track"></span>
                 </label>
             </div>
+            <p class="setting-note" id="note_useLower" data-i18n="noteLower" style="display:none;">Mazie burti ir vajadzīgi vienmēr, jo parole veidota no vārdiem.</p>
             <div class="toggle-row">
                 <span class="toggle-label" id="lbl_useNumbers">0–9 <span class="toggle-sub" data-i18n="optNumbers">Cipari</span></span>
                 <label class="toggle-switch">
@@ -83,6 +108,7 @@
                     <span class="toggle-track"></span>
                 </label>
             </div>
+            <p class="setting-note" id="note_useSymbols" data-i18n="noteOneKind" style="display:none;">Vismaz viens zīmju veids ir vajadzīgs, tāpēc pēdējo izslēgt nevar.</p>
             <div class="toggle-row">
                 <span class="toggle-label" id="lbl_noAmbiguous"><span data-i18n="optNoAmbiguous">Izslēgt līdzīgas rakstzīmes (1, l, I, 0, O)</span></span>
                 <label class="toggle-switch">
@@ -90,12 +116,14 @@
                     <span class="toggle-track"></span>
                 </label>
             </div>
+            <p class="setting-note" id="note_noAmbiguous" data-i18n="noteAmbiguous" style="display:none;">Šis strādā tikai parolei no nejaušām zīmēm.</p>
         </div>
 
         <div class="drawer-section">
             <p class="drawer-section-title" id="lbl_customWords" data-i18n="drawerCustomWords">Pielāgoti vārdi frāzei</p>
             <p class="drawer-hint" data-i18n="customWordsHint">Ieraksti vienu vai vairākus vārdus, kurus vēlies iekļaut savā frāzē (atdali ar komatu).</p>
-            <input type="text" id="customWords" class="drawer-input" aria-labelledby="lbl_customWords" data-i18n-placeholder="customWordsPlaceholder">
+            <input type="text" id="customWords" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="drawer-input" aria-labelledby="lbl_customWords" data-i18n-placeholder="customWordsPlaceholder">
+            <p class="setting-note" id="note_customWords" data-i18n="noteCustom" style="display:none;">Šis strādā tikai parolei no vārdiem.</p>
         </div>
 
         <div class="drawer-section">
@@ -126,13 +154,9 @@
                     <span class="toggle-track"></span>
                 </label>
             </div>
-            <div class="toggle-row">
-                <span class="toggle-label" id="lbl_forceSimple"><span data-i18n="optForceSimple">Parasta parole (bez frāzēm)</span></span>
-                <label class="toggle-switch">
-                    <input type="checkbox" id="forceSimple" aria-labelledby="lbl_forceSimple">
-                    <span class="toggle-track"></span>
-                </label>
-            </div>
+        </div>
+        <div class="drawer-footer">
+            <button class="btn-phrase" id="drawerCreate" data-i18n="btnDrawerCreate">Izveidot paroli ar šiem iestatījumiem</button>
         </div>
     </aside>
 
@@ -143,6 +167,7 @@
 
             <div class="password-box" id="passwordBox" data-clarity-mask="true">
                 <input type="text" id="userInput" aria-labelledby="inputHint"
+                    autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
                     class="password-input"
                     data-i18n-placeholder="inputPlaceholder">
                 <span id="password" style="display:none;"></span>
@@ -163,28 +188,26 @@
             <p class="input-hint" id="inputHint" data-i18n="inputHint">Ievadi vārdu vai savu esošo paroli, vai atstāj tukšu pilnīgai nejaušībai.</p>
 
             <div class="actions">
-                <button class="btn-phrase" id="phrasebtn">
-                    <span data-i18n="btnPhrase">Ģenerēt viegli atceramu frāzi</span>
-                    <span class="btn-badge" data-i18n="btnPhraseBadge">ieteicams</span>
-                </button>
+                <button class="btn-phrase" id="phrasebtn" data-i18n="btnPhrase">Izveidot paroli</button>
 
                 <div class="actions-row">
-                    <button class="btn-check" id="checkbtn" data-i18n="btnCheck">Pārbaudīt ievadīto paroli</button>
-                    <button class="btn-secondary" id="improvebtn" data-i18n="btnImprove">Uzlabot ievadīto</button>
+                    <button class="btn-check" id="checkbtn" data-i18n="btnCheck">Pārbaudīt savu paroli</button>
+                    <button class="btn-secondary" id="improvebtn" data-i18n="btnImprove" style="display:none;">Uzlabot ievadīto</button>
+                    <button class="btn-secondary" id="againbtn" data-i18n="btnAgain" style="display:none;">Pārbaudīt citu paroli</button>
                 </div>
 
-                <div class="actions-row" id="resultActions" style="display:none;">
-                    <button class="btn-print" id="printBtn" data-i18n="btnPrint">Drukāt paroles kartīti</button>
-                    <button class="btn-print" id="dictateBtn" data-i18n="btnDictate">Nolasīt pa burtiem</button>
-                </div>
-
-                <button class="settings-link" id="settingsBtn" data-i18n="btnSettings" aria-expanded="false" aria-controls="drawer">
-                    Papildu iestatījumi (garums, simboli...)
+                <button class="settings-link" id="settingsBtn" aria-expanded="false" aria-controls="drawer">
+                    <span data-i18n="btnSettings">Paroles iestatījumi</span>
                 </button>
             </div>
         </section>
 
         <section class="gen-results" id="genResults" style="display:none;">
+            <div class="actions-row" id="resultActions">
+                <button class="btn-print" id="printBtn" data-i18n="btnPrint">Drukāt paroles kartīti</button>
+                <button class="btn-print" id="dictateBtn" data-i18n="btnDictate">Nolasīt pa burtiem</button>
+            </div>
+
             <div class="memory-box dictate-box" id="dictateBox" data-clarity-mask="true" style="display:none;">
                 <div class="dictate-head">
                     <p class="memory-title" data-i18n="dictTitle">Pieraksti paroli pa burtiem</p>
@@ -311,10 +334,10 @@
 
     <div class="popup" id="notification" data-i18n="notificationCopied" aria-live="polite" role="status">Nokopēts!</div>
 
-    <script src="valod.js?v=12"></script>
-    <script src="balss.js?v=12"></script>
-    <script src="jav.js?v=12"></script>
-    <script src="vardi_lv.js?v=12"></script>
-    <script src="passphrase.js?v=12"></script>
+    <script src="valod.js?v=18"></script>
+    <script src="balss.js?v=18"></script>
+    <script src="jav.js?v=18"></script>
+    <script src="vardi_lv.js?v=18"></script>
+    <script src="passphrase.js?v=18"></script>
 </body>
 </html>
